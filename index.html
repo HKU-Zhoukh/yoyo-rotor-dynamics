@@ -109,6 +109,29 @@
       background-color: var(--card);
       color: var(--foreground);
     }
+    select:disabled, input[type="range"]:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+    .ctrl-disabled {
+      opacity: 0.58;
+    }
+    .lock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      line-height: 1;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--secondary);
+      color: var(--muted-foreground);
+      white-space: nowrap;
+    }
+    .lock-pill:empty {
+      display: none;
+    }
     /* Crisp subtle scrollbar for wide tables / schematic on narrow screens */
     ::-webkit-scrollbar { height: 7px; width: 7px; }
     ::-webkit-scrollbar-track { background: transparent; }
@@ -216,12 +239,18 @@
           </div>
           <input id="sliderShape" type="range" min="0.70" max="1.85" step="0.05" value="1.18" class="w-full" />
         </div>
-        <div class="space-y-1">
-          <label for="selectBodyMetal" id="lblBodyMetal" class="block text-[var(--muted-foreground)]"></label>
+        <div id="wrapBodyMetal" class="space-y-1 transition-opacity">
+          <div class="flex items-center justify-between gap-1.5">
+            <label for="selectBodyMetal" id="lblBodyMetal" class="text-[var(--muted-foreground)] truncate"></label>
+            <span id="lockBodyMetal" class="lock-pill"></span>
+          </div>
           <select id="selectBodyMetal" class="w-full rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] px-2 py-1 text-xs"></select>
         </div>
-        <div class="space-y-1">
-          <label for="selectRingMetal" id="lblRingMetal" class="block text-[var(--muted-foreground)]"></label>
+        <div id="wrapRingMetal" class="space-y-1 transition-opacity">
+          <div class="flex items-center justify-between gap-1.5">
+            <label for="selectRingMetal" id="lblRingMetal" class="text-[var(--muted-foreground)] truncate"></label>
+            <span id="lockRingMetal" class="lock-pill"></span>
+          </div>
           <select id="selectRingMetal" class="w-full rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] px-2 py-1 text-xs"></select>
         </div>
         <div class="space-y-1">
@@ -238,15 +267,18 @@
           </div>
           <input id="sliderTorque" type="range" min="0.10" max="2.00" step="0.05" value="0.50" class="w-full" />
         </div>
-        <div class="space-y-1">
-          <div class="flex justify-between gap-2">
-            <label for="sliderVibe" id="lblVibe" class="text-[var(--muted-foreground)]"></label>
-            <span id="valVibe" class="num font-semibold shrink-0">100%</span>
+        <div id="wrapVibe" class="space-y-1 transition-opacity">
+          <div class="flex items-center justify-between gap-1.5">
+            <label for="sliderVibe" id="lblVibe" class="text-[var(--muted-foreground)] truncate"></label>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span id="lockVibe" class="lock-pill"></span>
+              <span id="valVibe" class="num font-semibold">100%</span>
+            </div>
           </div>
           <input id="sliderVibe" type="range" min="20" max="220" step="10" value="100" class="w-full" />
         </div>
         <div class="space-y-1 flex flex-col justify-end">
-          <div id="envHint" class="text-xs text-[var(--muted-foreground)] rounded-md border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5 num truncate"></div>
+          <div id="envHint" class="flex items-center gap-1.5 text-xs text-[var(--muted-foreground)] rounded-md border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5 num truncate"></div>
         </div>
       </div>
     </section>
@@ -456,6 +488,24 @@
           eval: '动平衡与结构刚度评估'
         },
         massCapTitle: '受低密度与小体积包络限制，无法达到目标总重',
+        massCapBadge: (m, tgt) => `⚠ 物理上限 ${m}g (< 目标 ${tgt}g)`,
+        lockPlasticBody: '胶球主体不可用',
+        lockNoRing: '无镶环不可用',
+        lockIdealMode: '仅实战模式生效',
+        lockBodyTip: '当前选中的构型采用 CNC POM 塑料主体，金属主体材质对该构型不生效；切换至单金属/金属双料/三物料构型即可启用',
+        lockRingTip: '当前选中的一体构型无镶环配重，切换至内镶环/外镶环/三物料构型即可启用',
+        lockVibeTip: '当前处于理想动平衡工况（零扰动），切换至右上角「实战微扰 / 轻度磕碰」即可调节微扰强度',
+        noRingTag: '无镶环',
+        noMetalNoRingTag: 'CNC POM · 无镶环',
+        dynSub: {
+          mono_metal:    (bm) => `整体 CNC ${bm}`,
+          cnc_plastic:   () => 'CNC POM + 金属轴套',
+          metal_inner:   (bm, rm) => `薄壁${bm} + 内嵌${rm}`,
+          metal_outer:   (bm, rm) => `超薄${bm} + 外缘${rm}`,
+          plastic_inner: (_bm, rm) => `CNC POM + 内嵌${rm}`,
+          plastic_outer: (_bm, rm) => `CNC POM + 外缘${rm}`,
+          tri_material:  (bm, _rm, rs) => `${bm}主体 + ${rs}内环 + PC外环 + 钛轴`
+        },
         homogeneous: '1.00 : 1 (均质)',
         secUnit: ' s',
         bodyMetals: {
@@ -606,6 +656,24 @@
           eval: 'Balance & Stiffness Assessment'
         },
         massCapTitle: 'Limited by low density & compact envelope; cannot reach target mass',
+        massCapBadge: (m, tgt) => `⚠ Physical cap ${m}g (< ${tgt}g)`,
+        lockPlasticBody: 'Plastic body (N/A)',
+        lockNoRing: 'No ring (N/A)',
+        lockIdealMode: 'Real-World only',
+        lockBodyTip: 'Selected architecture uses a CNC POM plastic body; switch to a metal or tri-material design to edit metal body alloy',
+        lockRingTip: 'Selected monolithic architecture has no weight ring; switch to an inner-rim, outer-rim, or tri-material design to edit ring alloy',
+        lockVibeTip: 'Disabled in Ideal Balanced mode; switch to "Real-World Vibe" at the top right to adjust disturbance severity',
+        noRingTag: 'No ring',
+        noMetalNoRingTag: 'CNC POM · No ring',
+        dynSub: {
+          mono_metal:    (bm) => `Solid CNC ${bm}`,
+          cnc_plastic:   () => 'CNC POM + Metal Hub',
+          metal_inner:   (bm, rm) => `Thin ${bm} + Inner ${rm}`,
+          metal_outer:   (bm, rm) => `Ultra-thin ${bm} + Outer ${rm}`,
+          plastic_inner: (_bm, rm) => `CNC POM + Inner ${rm}`,
+          plastic_outer: (_bm, rm) => `CNC POM + Outer ${rm}`,
+          tri_material:  (bm, _rm, rs) => `${bm} Core + ${rs} Inner + PC Rim + Ti Axle`
+        },
         homogeneous: '1.00 : 1 (Mono)',
         secUnit: ' s',
         bodyMetals: {
@@ -756,6 +824,24 @@
           eval: 'バランス・剛性評価'
         },
         massCapTitle: '低密度・小体積の制約により目標重量に到達できません',
+        massCapBadge: (m, tgt) => `⚠ 物理上限 ${m}g (< 目標 ${tgt}g)`,
+        lockPlasticBody: 'プラ本体は非適用',
+        lockNoRing: 'リムなし(非適用)',
+        lockIdealMode: '実戦モード専用',
+        lockBodyTip: '選択中の構造は CNC POM プラ本体のため金属材質は適用されません。モノメタル・バイメタル・3素材構造へ切替えると編集可能です',
+        lockRingTip: '選択中の一体構造にはウエイトリムがありません。インナー・アウター・3素材構造へ切替えると編集可能です',
+        lockVibeTip: '理想バランス状態では無効です。右上の「実戦微振 / 軽度打痕」へ切替えると調整できます',
+        noRingTag: 'リムなし',
+        noMetalNoRingTag: 'CNC POM · リムなし',
+        dynSub: {
+          mono_metal:    (bm) => `一体削り出し ${bm}`,
+          cnc_plastic:   () => 'CNC POM + 金属軸受座',
+          metal_inner:   (bm, rm) => `薄肉${bm} + 内蔵${rm}`,
+          metal_outer:   (bm, rm) => `超薄${bm} + 外周${rm}`,
+          plastic_inner: (_bm, rm) => `CNC POM + 内蔵${rm}`,
+          plastic_outer: (_bm, rm) => `CNC POM + 外周${rm}`,
+          tri_material:  (bm, _rm, rs) => `${bm}核 + ${rs}内リム + PC外周 + Ti軸`
+        },
         homogeneous: '1.00 : 1 (均質)',
         secUnit: ' 秒',
         bodyMetals: {
@@ -906,6 +992,24 @@
           eval: '밸런스 및 강성 평가'
         },
         massCapTitle: '저밀도 및 소형 체적 한계로 목표 무게에 도달할 수 없습니다',
+        massCapBadge: (m, tgt) => `⚠ 물리 상한 ${m}g (< 목표 ${tgt}g)`,
+        lockPlasticBody: '플라스틱 바디',
+        lockNoRing: '웨이트 림 없음',
+        lockIdealMode: '실전 모드 전용',
+        lockBodyTip: '선택한 구조는 CNC POM 플라스틱 바디이므로 금속 바디 재질이 적용되지 않습니다. 메탈/3소재 구조로 전환하면 활성화됩니다',
+        lockRingTip: '선택한 일체형 구조에는 웨이트 림이 없습니다. 이너림/아우터림/3소재 구조로 전환하면 활성화됩니다',
+        lockVibeTip: '이상 밸런스 조건에서는 비활성화됩니다. 우측 상단 "실전 미세진동"으로 전환하면 조절할 수 있습니다',
+        noRingTag: '림 없음',
+        noMetalNoRingTag: 'CNC POM · 림 없음',
+        dynSub: {
+          mono_metal:    (bm) => `일체형 CNC ${bm}`,
+          cnc_plastic:   () => 'CNC POM + 금속 허브',
+          metal_inner:   (bm, rm) => `박육 ${bm} + 내장 ${rm}`,
+          metal_outer:   (bm, rm) => `초박 ${bm} + 외곽 ${rm}`,
+          plastic_inner: (_bm, rm) => `CNC POM + 내장 ${rm}`,
+          plastic_outer: (_bm, rm) => `CNC POM + 외곽 ${rm}`,
+          tri_material:  (bm, _rm, rs) => `${bm}코어 + ${rs}내림 + PC외림 + Ti축`
+        },
         homogeneous: '1.00 : 1 (균질)',
         secUnit: ' s',
         bodyMetals: {
@@ -1594,6 +1698,84 @@
       return { ctx, w, h };
     }
 
+    // Dynamic model subtitle synced to selected bodyMetal & ringMetal
+    function getModelSub(typeId) {
+      const t = T();
+      const bm = t.bodyMetals[state.bodyMetal];
+      const rm = t.ringMetals[state.ringMetal];
+      const fn = t.dynSub && t.dynSub[typeId];
+      return fn ? fn(bm.name, rm.name, rm.short) : t.models[typeId].sub;
+    }
+
+    function refreshModelSelectOptions() {
+      const t = T();
+      ['selectA', 'selectB'].forEach((id, idx) => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        const curVal = idx === 0 ? state.modelA : state.modelB;
+        sel.innerHTML = YOYO_TYPES.map(tp =>
+          `<option value="${tp.id}">${t.models[tp.id].name} (${getModelSub(tp.id)})</option>`
+        ).join('');
+        sel.value = curVal;
+      });
+    }
+
+    // Lock / unlock advanced controls strictly according to active architecture & operating mode
+    function syncParamAvailability() {
+      const t = T();
+      const C = getThemeColors();
+      const activeType = YOYO_TYPES.find(tp => tp.id === state.schematicModel) || YOYO_TYPES[0];
+      const hasMetalBody = activeType.bodyMat === 'AL';
+      const hasRing = activeType.ringType !== 'none';
+      const hasVibe = state.realMode;
+
+      const selBody = document.getElementById('selectBodyMetal');
+      const wrapBody = document.getElementById('wrapBodyMetal');
+      const lockBody = document.getElementById('lockBodyMetal');
+      if (selBody && wrapBody && lockBody) {
+        selBody.disabled = !hasMetalBody;
+        wrapBody.classList.toggle('ctrl-disabled', !hasMetalBody);
+        lockBody.textContent = hasMetalBody ? '' : t.lockPlasticBody;
+        wrapBody.title = hasMetalBody ? '' : t.lockBodyTip;
+      }
+
+      const selRing = document.getElementById('selectRingMetal');
+      const wrapRing = document.getElementById('wrapRingMetal');
+      const lockRing = document.getElementById('lockRingMetal');
+      if (selRing && wrapRing && lockRing) {
+        selRing.disabled = !hasRing;
+        wrapRing.classList.toggle('ctrl-disabled', !hasRing);
+        lockRing.textContent = hasRing ? '' : t.lockNoRing;
+        wrapRing.title = hasRing ? '' : t.lockRingTip;
+      }
+
+      const slVibe = document.getElementById('sliderVibe');
+      const wrapVibe = document.getElementById('wrapVibe');
+      const lockVibe = document.getElementById('lockVibe');
+      if (slVibe && wrapVibe && lockVibe) {
+        slVibe.disabled = !hasVibe;
+        wrapVibe.classList.toggle('ctrl-disabled', !hasVibe);
+        lockVibe.textContent = hasVibe ? '' : t.lockIdealMode;
+        wrapVibe.title = hasVibe ? '' : t.lockVibeTip;
+      }
+
+      // Context-aware environment & active-model summary bar
+      const hintEl = document.getElementById('envHint');
+      if (hintEl) {
+        const bm = t.bodyMetals[state.bodyMetal];
+        const rm = t.ringMetals[state.ringMetal];
+        const airDesc = state.airDensity <= 0.15 ? t.airTags[0] : (state.airDensity <= 0.95 ? t.airTags[1] : t.airTags[2]);
+        let matSummary;
+        if (!hasMetalBody && !hasRing) matSummary = t.noMetalNoRingTag;
+        else if (hasMetalBody && !hasRing) matSummary = `${bm.name} · ${t.noRingTag}`;
+        else if (!hasMetalBody && hasRing) matSummary = `CNC POM + ${rm.name}`;
+        else matSummary = `${bm.name} + ${rm.name}`;
+        const mName = t.models[activeType.id].short;
+        hintEl.innerHTML = `<span class="w-2 h-2 rounded-full shrink-0" style="background:${C.series[activeType.id]}"></span><span class="font-semibold text-[var(--foreground)] shrink-0">${mName}</span><span class="truncate">· ${matSummary} · ${airDesc}</span>`;
+        hintEl.title = `${t.models[activeType.id].name} · ${matSummary} · ${airDesc}`;
+      }
+    }
+
     // --- 0. ROTOR DYNAMICS PHYSICAL SCHEMATIC (SVG, AUTO-FIT BOXES) ---
     function drawSchematic() {
       const svg = document.getElementById('schematicSvg');
@@ -1623,6 +1805,7 @@
       pillsEl.querySelectorAll('button[data-sch]').forEach(btn => {
         btn.addEventListener('click', () => {
           state.schematicModel = btn.dataset.sch;
+          syncParamAvailability();
           drawSchematic();
         });
       });
@@ -1691,6 +1874,10 @@
       }
 
       const sc = geom.scale || 1.0;
+      const ringRhoCur = RING_METAL_PRESETS[state.ringMetal].rho;
+      const ringVolScale = Math.pow(7.93 / ringRhoCur, 0.42);
+      const bmCur = t.bodyMetals[state.bodyMetal];
+      const rmCur = t.ringMetals[state.ringMetal];
       let yoyoShapes = '';
       let rightWeightAnchor = { x: cx + halfW, y: cy - halfH + 14 };
       let imbalancePos = { x: cx + halfW - 6, y: cy + halfH * 0.52 };
@@ -1698,7 +1885,7 @@
 
       if (type.ringType === 'tri') {
         const pcOuterW = 7.4;
-        const ringW = Math.max(8, Math.min(16, 5.2 * Math.pow(sc, 0.52) * 1.55));
+        const ringW = Math.max(6.5, Math.min(16, 5.2 * ringVolScale * Math.pow(sc, 0.52) * 1.55));
         const ringInsetY = 2.0 * px;
         const ringH = (halfH - ringInsetY) * 2;
         const ringRightX = cx + halfW - pcOuterW - ringW + 1;
@@ -1715,11 +1902,13 @@
         `;
         rightWeightAnchor = { x: ringRightX + ringW * 0.7, y: cy - halfH + ringInsetY + 10 };
         imbalancePos = { x: ringRightX + ringW * 0.5, y: cy + halfH * 0.48 };
-        weightTitle = scText.wTriTitle;
+        weightTitle = (state.bodyMetal === 'al7075' && state.ringMetal === 'ss')
+          ? scText.wTriTitle
+          : `${mText.name} (${bmCur.name} + ${rmCur.short} + PC)`;
         weightSub1 = scText.wTri1((geom.ringFrac * 100).toFixed(1), geom.Zg.toFixed(1));
         weightSub2 = scText.wTri2;
       } else if (type.ringType === 'outer') {
-        const ringW = Math.max(9, Math.min(20, (isPlastic ? 7.6 : 6.0) * Math.pow(sc, 0.52) * (px / 2.65) * 1.45));
+        const ringW = Math.max(7.5, Math.min(20, (isPlastic ? 7.6 : 6.0) * ringVolScale * Math.pow(sc, 0.52) * (px / 2.65) * 1.45));
         const bodyOuter = halfW - ringW + 2;
         yoyoShapes += `
           <path d="${buildButterflyPath(-1, bodyOuter)}" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="1.4" />
@@ -1729,12 +1918,14 @@
         `;
         rightWeightAnchor = { x: cx + halfW - 1, y: cy - halfH + 16 };
         imbalancePos = { x: cx + halfW - ringW * 0.5, y: cy + halfH * 0.54 };
-        weightTitle = isPlastic ? scText.wOutPTitle : scText.wOutMTitle;
+        weightTitle = (state.ringMetal === 'ss' && (isPlastic || state.bodyMetal === 'al7075'))
+          ? (isPlastic ? scText.wOutPTitle : scText.wOutMTitle)
+          : `${mText.name} (${isPlastic ? 'POM' : bmCur.name} + ${rmCur.name})`;
         weightSub1 = scText.wOut1((geom.ringFrac * 100).toFixed(1), geom.Rg.toFixed(1));
         weightSub2 = isPlastic ? scText.wOut2P : scText.wOut2M;
       } else if (type.ringType === 'inner') {
         const shellW = isPlastic ? 7.5 : 5.5;
-        const ringW = Math.max(8, Math.min(18, (isPlastic ? 6.6 : 5.0) * Math.pow(sc, 0.52) * 1.55));
+        const ringW = Math.max(6.5, Math.min(18, (isPlastic ? 6.6 : 5.0) * ringVolScale * Math.pow(sc, 0.52) * 1.55));
         const ringInsetY = (isPlastic ? 2.1 : 1.5) * px;
         const ringH = (halfH - ringInsetY) * 2;
         const ringRightX = cx + halfW - shellW - ringW + 1;
@@ -1749,7 +1940,9 @@
         `;
         rightWeightAnchor = { x: ringRightX + ringW * 0.7, y: cy - halfH + ringInsetY + 12 };
         imbalancePos = { x: ringRightX + ringW * 0.5, y: cy + halfH * 0.48 };
-        weightTitle = isPlastic ? scText.wInPTitle : scText.wInMTitle;
+        weightTitle = (state.ringMetal === 'ss' && (isPlastic || state.bodyMetal === 'al7075'))
+          ? (isPlastic ? scText.wInPTitle : scText.wInMTitle)
+          : `${mText.name} (${isPlastic ? 'POM' : bmCur.name} + ${rmCur.name})`;
         weightSub1 = scText.wIn1((geom.ringFrac * 100).toFixed(1), geom.Zg.toFixed(1));
         weightSub2 = isPlastic ? scText.wIn2P : scText.wIn2M;
       } else {
@@ -1764,7 +1957,9 @@
         `;
         rightWeightAnchor = { x: cx + halfW - 1, y: cy - halfH + 16 };
         imbalancePos = { x: cx + halfW - rimW * 0.5, y: cy + halfH * 0.52 };
-        weightTitle = isPlastic ? scText.wPomTitle : scText.wMonoTitle;
+        weightTitle = isPlastic
+          ? scText.wPomTitle
+          : (state.bodyMetal === 'al7075' ? scText.wMonoTitle : `${mText.name} (CNC ${bmCur.name})`);
         weightSub1 = isPlastic ? scText.wPom1(geom.Rg.toFixed(1)) : scText.wMono1(geom.Rg.toFixed(1), geom.Zg.toFixed(1));
         weightSub2 = isPlastic ? scText.wPom2 : scText.wMono2;
       }
@@ -1784,19 +1979,21 @@
 
       // Auto-size Top-Left Model Badge Card so text NEVER overflows
       const badgeTitle = mText.name;
-      const badgeSub = `${mText.sub} · ${modeShort}`;
+      const badgeSub = `${getModelSub(type.id)} · ${modeShort}`;
       const badgeSubLines = wrapTextForSvg(badgeSub, 285, 12, 400);
+      const capLine = geom.massCapped ? t.massCapBadge(geom.mass.toFixed(1), state.M_target.toFixed(0)) : '';
       const badgeW = Math.max(
         220,
         Math.min(
           336,
           Math.max(
             measureSvgText(badgeTitle, 14.5, 700) + 46,
-            Math.max(...badgeSubLines.map(l => measureSvgText(l, 12, 400))) + 32
+            Math.max(...badgeSubLines.map(l => measureSvgText(l, 12, 400))) + 32,
+            capLine ? measureSvgText(capLine, 11.5, 600) + 32 : 0
           )
         )
       );
-      const badgeH = 38 + badgeSubLines.length * 17;
+      const badgeH = 38 + badgeSubLines.length * 17 + (capLine ? 18 : 0);
 
       // Auto-size Top-Right Supercritical Blue Box
       const boxX = 650;
@@ -1853,6 +2050,7 @@
           <circle cx="18" cy="21" r="5" fill="${C.series[type.id]}" />
           <text x="30" y="25.5" font-size="14.5" font-weight="700" fill="${C.fg}">${escSvg(badgeTitle)}</text>
           ${renderLines(badgeSubLines, 16, 44, 17, 12, C.muted, 400, 'start')}
+          ${capLine ? `<text x="16" y="${(44 + badgeSubLines.length * 17).toFixed(1)}" font-size="11.5" font-weight="600" fill="${C.warning}">${escSvg(capLine)}</text>` : ''}
         </g>
 
         <!-- Top-Right Blue Box: Soft-Support Supercritical Physics -->
@@ -2045,7 +2243,9 @@
 
       const legendEl = document.getElementById('sectionLegend');
       if (state.layer === 'material') {
-        const ml = t.matLabels;
+        const ml = [...t.matLabels];
+        ml[0] = t.bodyMetals[state.bodyMetal].name;
+        ml[3] = t.ringMetals[state.ringMetal].name;
         const swatches = [C.matAl, C.matPom, C.matPC, C.matSS, C.matTi, C.matCore];
         legendEl.innerHTML = ml.map((lbl, i) =>
           `<span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm inline-block ${i === 2 ? 'border border-[var(--border)]' : ''}" style="background:${swatches[i]}"></i>${lbl}</span>`
@@ -2372,7 +2572,7 @@
                     ${isA ? '<span class="px-1 rounded text-[11px] bg-[var(--primary)] text-[var(--primary-foreground)]">A</span>' : ''}
                     ${isB ? '<span class="px-1 rounded text-[11px] bg-[var(--secondary)] text-[var(--secondary-foreground)]">B</span>' : ''}
                   </div>
-                  <div class="text-[var(--muted-foreground)]">${mInfo.sub}</div>
+                  <div class="text-[var(--muted-foreground)]">${getModelSub(type.id)}</div>
                 </div>
               </div>
             </td>
@@ -2400,18 +2600,18 @@
           state.schematicModel = id;
           document.getElementById('selectA').value = state.modelA;
           document.getElementById('selectB').value = state.modelB;
+          syncParamAvailability();
           redrawAll();
         });
       });
 
-      const airDesc = state.airDensity <= 0.15 ? t.airTags[0] : (state.airDensity <= 0.95 ? t.airTags[1] : t.airTags[2]);
-      document.getElementById('envHint').textContent = `${airDesc} · ${rm.name} / ${bm.name}`;
       document.getElementById('modeBadge').textContent = state.realMode
         ? t.modeBadgeReal(Math.round(state.vibeScale * 100))
         : t.modeBadgeIdeal;
     }
 
     function redrawAll() {
+      syncParamAvailability();
       drawSchematic();
       drawSection();
       drawCurves();
@@ -2513,8 +2713,7 @@
       rebuildSelect('selectBearing', Object.entries(t.bearings).map(([k, v]) => [k, v.opt]), state.bearing);
       rebuildSelect('selectBodyMetal', Object.entries(t.bodyMetals).map(([k, v]) => [k, v.opt]), state.bodyMetal);
       rebuildSelect('selectRingMetal', Object.entries(t.ringMetals).map(([k, v]) => [k, v.opt]), state.ringMetal);
-      rebuildSelect('selectA', YOYO_TYPES.map(tp => [tp.id, `${t.models[tp.id].name} (${t.models[tp.id].sub})`]), state.modelA);
-      rebuildSelect('selectB', YOYO_TYPES.map(tp => [tp.id, `${t.models[tp.id].name} (${t.models[tp.id].sub})`]), state.modelB);
+      refreshModelSelectOptions();
 
       // Insight cards
       document.getElementById('insightsGrid').innerHTML = t.insights.map(([h, p]) => `
@@ -2525,6 +2724,7 @@
       `).join('');
 
       document.getElementById('valShape').textContent = `${state.shapeExp.toFixed(2)} (${shapeTag(state.shapeExp)})`;
+      syncParamAvailability();
       if (Object.keys(state.results).length > 0) redrawAll();
     }
 
@@ -2557,15 +2757,26 @@
         const pct = parseFloat(slVibe.value);
         state.vibeScale = pct / 100;
         valVibe.textContent = `${Math.round(pct)}%`;
-        if (!state.realMode) setMode(true);
-        else updateAndDraw();
+        updateAndDraw();
       });
 
-      document.getElementById('selectA').addEventListener('change', e => { state.modelA = e.target.value; redrawAll(); });
+      document.getElementById('selectA').addEventListener('change', e => {
+        state.modelA = e.target.value;
+        state.schematicModel = state.modelA;
+        redrawAll();
+      });
       document.getElementById('selectB').addEventListener('change', e => { state.modelB = e.target.value; redrawAll(); });
       document.getElementById('selectBearing').addEventListener('change', e => { state.bearing = e.target.value; updateAndDraw(); });
-      document.getElementById('selectBodyMetal').addEventListener('change', e => { state.bodyMetal = e.target.value; updateAndDraw(); });
-      document.getElementById('selectRingMetal').addEventListener('change', e => { state.ringMetal = e.target.value; updateAndDraw(); });
+      document.getElementById('selectBodyMetal').addEventListener('change', e => {
+        state.bodyMetal = e.target.value;
+        refreshModelSelectOptions();
+        updateAndDraw();
+      });
+      document.getElementById('selectRingMetal').addEventListener('change', e => {
+        state.ringMetal = e.target.value;
+        refreshModelSelectOptions();
+        updateAndDraw();
+      });
 
       // Advanced controls collapse
       const advGrid = document.getElementById('advControlsGrid');
@@ -2613,6 +2824,7 @@
           if (!p) return;
           Object.assign(state, p);
           syncControlsFromState();
+          refreshModelSelectOptions();
           updateAndDraw();
         });
       });
@@ -2681,6 +2893,7 @@
         state.airDensity = 1.20; state.disturbTorque = 0.50; state.vibeScale = 1.00;
         state.bearing = 'steel_clean';
         syncControlsFromState();
+        refreshModelSelectOptions();
         setMode(false);
       });
 
