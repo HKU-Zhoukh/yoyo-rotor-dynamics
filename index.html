@@ -5,40 +5,54 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>悠悠球非线性空转动力学求解器</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem('yoyo-theme');
+        var isLight = savedTheme ? savedTheme === 'light' : true;
+        document.documentElement.classList.toggle('light', isLight);
+        document.documentElement.style.colorScheme = isLight ? 'light' : 'dark';
+      } catch (e) {}
+    })();
+  </script>
   <style>
     :root {
-      --background: #0f172a;
+      --font-sans: 'PingFang SC', 'Hiragino Sans GB', 'HarmonyOS Sans SC', 'MiSans', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --background: #0b1120;
       --foreground: #f1f5f9;
-      --card: #1e293b;
-      --border: #334155;
+      --card: #131c31;
+      --card-elevated: #1b2740;
+      --border: #2a3a57;
       --muted-foreground: #94a3b8;
       --primary: #3b82f6;
       --primary-foreground: #ffffff;
-      --secondary: #334155;
-      --secondary-foreground: #f1f5f9;
-      --accent: #334155;
+      --secondary: #1e293b;
+      --secondary-foreground: #e2e8f0;
+      --accent: #1e2d4a;
       --link: #60a5fa;
-      --success: #10b981;
-      --warning: #f59e0b;
-      --error: #ef4444;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --error: #f87171;
       --chart-1: #94a3b8;
-      --chart-2: #a855f7;
-      --chart-3: #3b82f6;
-      --chart-4: #f59e0b;
-      --chart-5: #ec4899;
-      --chart-6: #ef4444;
+      --chart-2: #c084fc;
+      --chart-3: #60a5fa;
+      --chart-4: #fbbf24;
+      --chart-5: #f472b6;
+      --chart-6: #f87171;
+      color-scheme: dark;
     }
     :root.light {
-      --background: #f8fafc;
+      --background: #f4f7fb;
       --foreground: #0f172a;
       --card: #ffffff;
+      --card-elevated: #f8fafc;
       --border: #e2e8f0;
-      --muted-foreground: #64748b;
+      --muted-foreground: #5b6b82;
       --primary: #2563eb;
       --primary-foreground: #ffffff;
-      --secondary: #f1f5f9;
+      --secondary: #e2e8f0;
       --secondary-foreground: #0f172a;
-      --accent: #f1f5f9;
+      --accent: #eef2f8;
       --link: #2563eb;
       --success: #059669;
       --warning: #d97706;
@@ -49,284 +63,283 @@
       --chart-4: #d97706;
       --chart-5: #db2777;
       --chart-6: #dc2626;
+      color-scheme: light;
+    }
+    html[lang="en"] {
+      --font-sans: 'Inter', 'Segoe UI', 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+    }
+    html[lang="ja"] {
+      --font-sans: 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Yu Gothic', 'Meiryo UI', 'Meiryo', 'Noto Sans CJK JP', 'Segoe UI', system-ui, sans-serif;
+    }
+    html[lang="ko"] {
+      --font-sans: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', 'Segoe UI', system-ui, sans-serif;
     }
     * { box-sizing: border-box; }
+    html, body {
+      font-family: var(--font-sans);
+      background-color: var(--background);
+      color: var(--foreground);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    button, select, input {
+      font-family: inherit;
+    }
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
     input[type="range"] {
       accent-color: var(--primary);
+      cursor: pointer;
     }
     .tab-btn[data-active="true"] {
       background-color: var(--primary);
       color: var(--primary-foreground);
       border-color: var(--primary);
     }
-    .chip-active {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 1px var(--primary);
+    .lang-btn[data-active="true"] {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
     }
-    canvas {
-      display: block;
+    canvas { display: block; }
+    svg text {
+      font-family: var(--font-sans);
     }
+    select option {
+      background-color: var(--card);
+      color: var(--foreground);
+    }
+    /* Crisp subtle scrollbar for wide tables / schematic on narrow screens */
+    ::-webkit-scrollbar { height: 7px; width: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
   </style>
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+<body class="m-0 p-0">
   <div class="max-w-7xl mx-auto px-3 sm:px-5 py-4 space-y-4">
 
     <!-- Header -->
-    <header class="flex flex-col md:flex-row md:items-end justify-between gap-3 pb-3 border-b border-[var(--border)]">
-      <div>
-        <h1 class="text-lg sm:text-xl font-bold tracking-tight">
+    <header class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
+      <div class="min-w-0">
+        <h1 id="pageTitle" class="text-lg sm:text-xl font-bold tracking-tight">
           悠悠球非线性空转动力学求解器
         </h1>
       </div>
       <div class="flex flex-wrap items-center gap-2">
+        <!-- Operating Mode Toggle -->
         <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--card)] p-0.5 text-xs">
-          <button id="modeIdeal" class="tab-btn px-2.5 py-1 rounded-md font-medium transition-colors" data-active="true">
-            理想动平衡工况
-          </button>
-          <button id="modeReal" class="tab-btn px-2.5 py-1 rounded-md font-medium transition-colors text-[var(--muted-foreground)]" data-active="false">
-            实战微扰 / 轻度磕碰
-          </button>
+          <button id="modeIdeal" class="tab-btn px-2.5 py-1 rounded-md font-medium transition-colors" data-active="true"></button>
+          <button id="modeReal" class="tab-btn px-2.5 py-1 rounded-md font-medium transition-colors text-[var(--muted-foreground)]" data-active="false"></button>
         </div>
-        <button id="resetParams" class="px-2.5 py-1.5 text-xs rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] transition-colors">
-          重置标准参数
-        </button>
-        <button id="toggleThemeBtn" class="px-2.5 py-1.5 text-xs rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] transition-colors" title="切换浅色/深色主题">
-          深色模式
-        </button>
+        <!-- Reset Button -->
+        <button id="resetParams" class="px-2.5 py-1.5 text-xs rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] transition-colors font-medium"></button>
+        <!-- Language Switcher -->
+        <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--card)] p-0.5 text-xs" role="group" aria-label="Language">
+          <button data-lang="zh" class="lang-btn px-2 py-1 rounded-md font-medium transition-colors" data-active="true">中文</button>
+          <button data-lang="en" class="lang-btn px-2 py-1 rounded-md font-medium transition-colors text-[var(--muted-foreground)]" data-active="false">EN</button>
+          <button data-lang="ja" class="lang-btn px-2 py-1 rounded-md font-medium transition-colors text-[var(--muted-foreground)]" data-active="false">日本語</button>
+          <button data-lang="ko" class="lang-btn px-2 py-1 rounded-md font-medium transition-colors text-[var(--muted-foreground)]" data-active="false">한국어</button>
+        </div>
+        <!-- Theme Toggle -->
+        <button id="toggleThemeBtn" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] transition-colors font-medium"></button>
       </div>
     </header>
 
     <!-- Global Control Bar -->
-    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3">
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <span class="text-xs font-semibold tracking-wide uppercase text-[var(--muted-foreground)]">
-          控制变量仿真参数（七类结构自动归一化至同一包络与目标质量）
-        </span>
+        <span id="controlsTitle" class="text-xs font-semibold tracking-wide text-[var(--muted-foreground)]"></span>
         <div class="flex items-center gap-2 text-xs">
-          <button id="toggleAdvBtn" class="px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--link)] hover:bg-[var(--accent)] font-medium transition-colors">
-            展开高级工程参数 ▾
-          </button>
-          <button id="toggleControlsBtn" class="sm:hidden text-xs text-[var(--link)] font-medium">
-            收起/展开
-          </button>
+          <button id="toggleAdvBtn" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--link)] hover:bg-[var(--accent)] font-medium transition-colors"></button>
+          <button id="toggleControlsBtn" class="sm:hidden text-xs text-[var(--link)] font-medium"></button>
         </div>
       </div>
 
       <!-- Quick Scenario Presets -->
-      <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pb-0.5 text-xs">
-        <span class="text-[var(--muted-foreground)] shrink-0">快捷实验预设:</span>
-        <button data-preset="std" class="preset-btn px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)]">标准竞技 (56×45 / 65g)</button>
-        <button data-preset="wide" class="preset-btn px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)]">超宽 (56×54 / 66g)</button>
-        <button data-preset="mini" class="preset-btn px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)]">小直径 (46×38 / 58g)</button>
-        <button data-preset="oversize" class="preset-btn px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)]">大直径 (62×46 / 68g)</button>
+      <div class="flex flex-wrap items-center gap-1.5 text-xs">
+        <span id="presetsLabel" class="text-[var(--muted-foreground)] shrink-0"></span>
+        <button data-preset="std" id="presetStd" class="preset-btn px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] transition-colors"></button>
+        <button data-preset="wide" id="presetWide" class="preset-btn px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] transition-colors"></button>
+        <button data-preset="mini" id="presetMini" class="preset-btn px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] transition-colors"></button>
+        <button data-preset="oversize" id="presetOversize" class="preset-btn px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] transition-colors"></button>
       </div>
 
       <!-- Primary Controls -->
       <div id="controlsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
         <div class="space-y-1">
-          <div class="flex justify-between">
-            <label for="sliderD" class="text-[var(--muted-foreground)]">外径 D</label>
-            <span id="valD" class="font-mono font-semibold tabular-nums">56.0 mm</span>
+          <div class="flex justify-between gap-2">
+            <label for="sliderD" id="lblD" class="text-[var(--muted-foreground)]"></label>
+            <span id="valD" class="num font-semibold shrink-0">56.0 mm</span>
           </div>
           <input id="sliderD" type="range" min="44" max="66" step="0.5" value="56" class="w-full" />
         </div>
         <div class="space-y-1">
-          <div class="flex justify-between">
-            <label for="sliderW" class="text-[var(--muted-foreground)]">总宽 W</label>
-            <span id="valW" class="font-mono font-semibold tabular-nums">45.0 mm</span>
+          <div class="flex justify-between gap-2">
+            <label for="sliderW" id="lblW" class="text-[var(--muted-foreground)]"></label>
+            <span id="valW" class="num font-semibold shrink-0">45.0 mm</span>
           </div>
           <input id="sliderW" type="range" min="34" max="60" step="0.5" value="45" class="w-full" />
         </div>
         <div class="space-y-1">
-          <div class="flex justify-between">
-            <label for="sliderM" class="text-[var(--muted-foreground)]">目标总重 M</label>
-            <span id="valM" class="font-mono font-semibold tabular-nums">65.0 g</span>
+          <div class="flex justify-between gap-2">
+            <label for="sliderM" id="lblM" class="text-[var(--muted-foreground)]"></label>
+            <span id="valM" class="num font-semibold shrink-0">65.0 g</span>
           </div>
           <input id="sliderM" type="range" min="52" max="78" step="0.5" value="65" class="w-full" />
         </div>
         <div class="space-y-1">
-          <div class="flex justify-between">
-            <label for="sliderEk" class="text-[var(--muted-foreground)]">发球转动能 Eₖ</label>
-            <span id="valEk" class="font-mono font-semibold tabular-nums">14.0 J</span>
+          <div class="flex justify-between gap-2">
+            <label for="sliderEk" id="lblEk" class="text-[var(--muted-foreground)]"></label>
+            <span id="valEk" class="num font-semibold shrink-0">14.0 J</span>
           </div>
           <input id="sliderEk" type="range" min="4" max="30" step="0.5" value="14" class="w-full" />
         </div>
         <div class="space-y-1">
-          <label for="selectBearing" class="block text-[var(--muted-foreground)]">轴承支承摩擦等级</label>
-          <select id="selectBearing" class="w-full rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] px-2 py-1 text-xs">
-            <option value="ceramic">干转 10 珠陶瓷自定心 (超低阻)</option>
-            <option value="steel_clean" selected>微油 10 珠精密钢轴承 (标准竞技)</option>
-            <option value="steel_lubed">常规润滑平轴承 (偏心/高粘滞)</option>
-          </select>
+          <label for="selectBearing" id="lblBearing" class="block text-[var(--muted-foreground)]"></label>
+          <select id="selectBearing" class="w-full rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] px-2 py-1 text-xs"></select>
         </div>
       </div>
 
-      <!-- Advanced Engineering Controls (Collapsible, default expanded on desktop for easy access) -->
+      <!-- Advanced Engineering Controls -->
       <div id="advControlsGrid" class="hidden pt-3 border-t border-[var(--border)] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
         <div class="space-y-1">
-          <div class="flex justify-between">
-            <label for="sliderGap" class="text-[var(--muted-foreground)]">中缝宽度 G</label>
-            <span id="valGap" class="font-mono font-semibold tabular-nums">4.5 mm</span>
+          <div class="flex justify-between gap-2">
+            <label for="sliderGap" id="lblGap" class="text-[var(--muted-foreground)]"></label>
+            <span id="valGap" class="num font-semibold shrink-0">4.5 mm</span>
           </div>
           <input id="sliderGap" type="range" min="3.6" max="5.4" step="0.1" value="4.5" class="w-full" />
         </div>
         <div class="space-y-1">
-          <div class="flex justify-between">
-            <label for="sliderShape" class="text-[var(--muted-foreground)]">球型坡度 (V ➔ W/H 深收腰)</label>
-            <span id="valShape" class="font-mono font-semibold tabular-nums">1.18 (W型)</span>
+          <div class="flex justify-between gap-2">
+            <label for="sliderShape" id="lblShape" class="text-[var(--muted-foreground)]"></label>
+            <span id="valShape" class="num font-semibold shrink-0"></span>
           </div>
           <input id="sliderShape" type="range" min="0.70" max="1.85" step="0.05" value="1.18" class="w-full" />
         </div>
         <div class="space-y-1">
-          <label for="selectBodyMetal" class="block text-[var(--muted-foreground)]">金属主体材质</label>
-          <select id="selectBodyMetal" class="w-full rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] px-2 py-1 text-xs">
-            <option value="al6061">6061 铝合金 (2.70 g/cm³ · 常规壁厚)</option>
-            <option value="al7075" selected>7075 铝合金 (2.75 g/cm³ · 标准竞技)</option>
-            <option value="al7068">7068 铝合金 (2.85 g/cm³ · 超薄壁 -12%)</option>
-            <option value="mg">镁合金超轻骨架 (1.78 g/cm³ · 极致比刚)</option>
-          </select>
+          <label for="selectBodyMetal" id="lblBodyMetal" class="block text-[var(--muted-foreground)]"></label>
+          <select id="selectBodyMetal" class="w-full rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] px-2 py-1 text-xs"></select>
         </div>
         <div class="space-y-1">
-          <label for="selectRingMetal" class="block text-[var(--muted-foreground)]">镶环配重材质</label>
-          <select id="selectRingMetal" class="w-full rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] px-2 py-1 text-xs">
-            <option value="ss" selected>304 不锈钢 (7.93 g/cm³)</option>
-            <option value="brass">黄铜配重环 (8.50 g/cm³)</option>
-            <option value="ti">钛合金环 (4.43 g/cm³)</option>
-            <option value="tungsten">烧结钨合金 (18.0 g/cm³ · 极限密度)</option>
-          </select>
+          <label for="selectRingMetal" id="lblRingMetal" class="block text-[var(--muted-foreground)]"></label>
+          <select id="selectRingMetal" class="w-full rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] px-2 py-1 text-xs"></select>
         </div>
         <div class="space-y-1">
-          <div class="flex justify-between">
-            <label for="sliderAir" class="text-[var(--muted-foreground)]">空气密度 ρ<sub>air</sub> (风阻实验)</label>
-            <span id="valAir" class="font-mono font-semibold tabular-nums">1.20 kg/m³</span>
+          <div class="flex justify-between gap-2">
+            <label for="sliderAir" id="lblAir" class="text-[var(--muted-foreground)]"></label>
+            <span id="valAir" class="num font-semibold shrink-0">1.20 kg/m³</span>
           </div>
           <input id="sliderAir" type="range" min="0.05" max="1.50" step="0.05" value="1.20" class="w-full" />
         </div>
         <div class="space-y-1">
-          <div class="flex justify-between">
-            <label for="sliderTorque" class="text-[var(--muted-foreground)]">外力倾覆测试矩 M<sub>ext</sub></label>
-            <span id="valTorque" class="font-mono font-semibold tabular-nums">0.50 mN·m</span>
+          <div class="flex justify-between gap-2">
+            <label for="sliderTorque" id="lblTorque" class="text-[var(--muted-foreground)]"></label>
+            <span id="valTorque" class="num font-semibold shrink-0">0.50 mN·m</span>
           </div>
           <input id="sliderTorque" type="range" min="0.10" max="2.00" step="0.05" value="0.50" class="w-full" />
         </div>
         <div class="space-y-1">
-          <div class="flex justify-between">
-            <label for="sliderVibe" class="text-[var(--muted-foreground)]">实战微扰 / 磕碰严重度</label>
-            <span id="valVibe" class="font-mono font-semibold tabular-nums">100%</span>
+          <div class="flex justify-between gap-2">
+            <label for="sliderVibe" id="lblVibe" class="text-[var(--muted-foreground)]"></label>
+            <span id="valVibe" class="num font-semibold shrink-0">100%</span>
           </div>
           <input id="sliderVibe" type="range" min="20" max="220" step="10" value="100" class="w-full" />
         </div>
         <div class="space-y-1 flex flex-col justify-end">
-          <div id="envHint" class="text-xs text-[var(--muted-foreground)] rounded-md border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5 font-mono">
-            常压海平面 · 304钢环 / 7075铝骨
-          </div>
+          <div id="envHint" class="text-xs text-[var(--muted-foreground)] rounded-md border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5 num truncate"></div>
         </div>
       </div>
     </section>
 
-    <!-- Rotor Dynamics Physical Modeling Schematic (Soft-Support Supercritical Diagram) -->
-    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3">
+    <!-- Rotor Dynamics Physical Modeling Schematic -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3 shadow-sm">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
         <div>
-          <h2 class="text-sm font-bold">转子动力学物理建模原理图（软支承 · 天生超临界系统）</h2>
-          <p class="text-xs text-[var(--muted-foreground)]">
-            结构剖面、惯量张量、风阻标度与超临界倍数均与下方有限微元数值模型实时联动
-          </p>
+          <h2 id="schematicHeading" class="text-sm font-bold"></h2>
+          <p id="schematicSub" class="text-xs text-[var(--muted-foreground)]"></p>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs">
-          <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]">
-            <span>绳长 L<sub>s</sub></span>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]">
+            <span id="lblLs"></span>
             <input id="sliderLs" type="range" min="0.8" max="1.4" step="0.05" value="1.10" class="w-16 sm:w-20" />
-            <span id="valLs" class="font-mono font-semibold text-[var(--foreground)] tabular-nums">1.10 m</span>
+            <span id="valLs" class="num font-semibold text-[var(--foreground)]">1.10 m</span>
           </label>
           <div id="schematicPills" class="flex items-center gap-1 overflow-x-auto whitespace-nowrap"></div>
         </div>
       </div>
 
       <div class="w-full overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--background)]">
-        <svg id="schematicSvg" viewBox="0 0 980 392" class="w-full min-w-[700px] h-auto block select-none" role="img" aria-label="悠悠球软支承超临界转子动力学原理建模图"></svg>
+        <svg id="schematicSvg" viewBox="0 0 1120 444" class="w-full min-w-[780px] h-auto block select-none" role="img"></svg>
       </div>
     </section>
 
     <!-- Main 2-Column Interactive Modeling Area -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
 
-      <!-- Left: Split Cross-Section Modeling & Inertia Heatmap (7 cols) -->
-      <section class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 flex flex-col gap-3 min-w-0">
+      <!-- Left: Split Cross-Section Modeling & Inertia Heatmap -->
+      <section class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 flex flex-col gap-3 min-w-0 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm font-bold">轴对称剖面与惯量密度分布镜像对比</h2>
-            <p class="text-xs text-[var(--muted-foreground)]">
-              左右半剖面实时对比任意两种结构的材料分布、极惯量贡献与回转半径标尺
-            </p>
+            <h2 id="sectionHeading" class="text-sm font-bold"></h2>
+            <p id="sectionSub" class="text-xs text-[var(--muted-foreground)]"></p>
           </div>
           <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 text-xs overflow-x-auto whitespace-nowrap">
-            <button data-layer="material" class="layer-btn tab-btn px-2 py-1 rounded-md font-medium" data-active="true">材料剖面</button>
-            <button data-layer="ip" class="layer-btn tab-btn px-2 py-1 rounded-md font-medium text-[var(--muted-foreground)]" data-active="false">极惯量热力 r³ρ</button>
-            <button data-layer="iz" class="layer-btn tab-btn px-2 py-1 rounded-md font-medium text-[var(--muted-foreground)]" data-active="false">轴向惩罚 rz²ρ</button>
+            <button data-layer="material" id="layerMat" class="layer-btn tab-btn px-2.5 py-1 rounded-md font-medium" data-active="true"></button>
+            <button data-layer="ip" id="layerIp" class="layer-btn tab-btn px-2.5 py-1 rounded-md font-medium text-[var(--muted-foreground)]" data-active="false"></button>
+            <button data-layer="iz" id="layerIz" class="layer-btn tab-btn px-2.5 py-1 rounded-md font-medium text-[var(--muted-foreground)]" data-active="false"></button>
           </div>
         </div>
 
-        <!-- A / B Model Selectors -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
           <div class="flex items-center gap-2 bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-1.5">
-            <span class="font-bold px-1.5 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)]">左 A</span>
+            <span id="badgeLeftA" class="font-bold px-1.5 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] shrink-0"></span>
             <select id="selectA" class="flex-1 bg-transparent text-[var(--foreground)] font-medium focus:outline-none min-w-0"></select>
           </div>
           <div class="flex items-center gap-2 bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-1.5">
-            <span class="font-bold px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">右 B</span>
+            <span id="badgeRightB" class="font-bold px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] shrink-0"></span>
             <select id="selectB" class="flex-1 bg-transparent text-[var(--foreground)] font-medium focus:outline-none min-w-0"></select>
           </div>
         </div>
 
-        <!-- Cross Section Canvas -->
         <div class="relative w-full rounded-lg border border-[var(--border)] bg-[var(--background)] overflow-hidden">
-          <canvas id="sectionCanvas" class="w-full" style="height: 330px;"></canvas>
+          <canvas id="sectionCanvas" class="w-full" style="height: 332px;"></canvas>
         </div>
 
-        <!-- Legend & Stability Criterion Readout -->
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
           <div id="sectionLegend" class="flex flex-wrap items-center gap-x-3 gap-y-1"></div>
-          <div class="font-mono text-xs">
-            自旋稳定判据: <span class="text-[var(--foreground)] font-semibold">R<sub>g</sub> &gt; √2·Z<sub>g</sub> (I<sub>p</sub>/I<sub>d</sub> &gt; 1)</span>
-          </div>
+          <div id="criterionReadout" class="num text-xs"></div>
         </div>
 
-        <!-- A vs B Quick Delta Bars -->
         <div id="abCompareBars" class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-[var(--border)] text-xs"></div>
       </section>
 
-      <!-- Right: Spin Decay Curves & Radar Chart (5 cols) -->
+      <!-- Right: Spin Decay Curves & Radar Chart -->
       <section class="lg:col-span-5 flex flex-col gap-4 min-w-0">
 
-        <!-- Spin Decay Curve Card -->
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 flex flex-col gap-2.5 min-w-0">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 flex flex-col gap-2.5 min-w-0 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 class="text-sm font-bold">空转动力学响应曲线 (RK4 求解)</h2>
-              <p id="curveSubtitle" class="text-xs text-[var(--muted-foreground)]">悬停查看任意时刻各结构瞬时转速与衰减</p>
+              <h2 id="curveHeading" class="text-sm font-bold"></h2>
+              <p id="curveSubtitle" class="text-xs text-[var(--muted-foreground)]"></p>
             </div>
             <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 text-xs">
-              <button data-metric="rpm" class="metric-btn tab-btn px-2 py-0.5 rounded-md font-medium" data-active="true">转速 ω(t)</button>
-              <button data-metric="angmom" class="metric-btn tab-btn px-2 py-0.5 rounded-md font-medium text-[var(--muted-foreground)]" data-active="false">角动量 L(t)</button>
+              <button data-metric="rpm" id="metricRpm" class="metric-btn tab-btn px-2 py-0.5 rounded-md font-medium" data-active="true"></button>
+              <button data-metric="angmom" id="metricAngmom" class="metric-btn tab-btn px-2 py-0.5 rounded-md font-medium text-[var(--muted-foreground)]" data-active="false"></button>
             </div>
           </div>
           <div class="relative w-full rounded-lg border border-[var(--border)] bg-[var(--background)] overflow-hidden">
             <canvas id="curveCanvas" class="w-full" style="height: 225px;"></canvas>
           </div>
-          <div id="curveLegend" class="flex flex-wrap gap-x-3 gap-y-1 text-xs"></div>
+          <div id="curveLegend" class="flex flex-wrap gap-x-3 gap-y-1 text-xs num"></div>
         </div>
 
-        <!-- 6-Axis Radar Card -->
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 flex flex-col gap-2 min-w-0 flex-1">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <h2 class="text-sm font-bold">六维转子动力学综合性能雷达图</h2>
-              <p class="text-xs text-[var(--muted-foreground)]">点击下方标签可叠加/隐藏特定结构</p>
-            </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 flex flex-col gap-2 min-w-0 flex-1 shadow-sm">
+          <div>
+            <h2 id="radarHeading" class="text-sm font-bold"></h2>
+            <p id="radarSub" class="text-xs text-[var(--muted-foreground)]"></p>
           </div>
           <div class="w-full flex items-center justify-center">
-            <canvas id="radarCanvas" class="w-full" style="height: 235px;"></canvas>
+            <canvas id="radarCanvas" class="w-full" style="height: 248px;"></canvas>
           </div>
           <div id="radarToggles" class="flex flex-wrap gap-1.5 text-xs"></div>
         </div>
@@ -335,36 +348,18 @@
     </div>
 
     <!-- Comprehensive Matrix Table -->
-    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3">
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="text-sm font-bold">七类悠悠球结构转子动力学数值对比矩阵</h2>
-          <p class="text-xs text-[var(--muted-foreground)]">
-            所有惯量、回转半径、转速及空转时间均由当前几何与能量参数实时微元积分求得；点击行可快速载入上方左侧对比模型
-          </p>
+          <h2 id="matrixHeading" class="text-sm font-bold"></h2>
+          <p id="matrixSub" class="text-xs text-[var(--muted-foreground)]"></p>
         </div>
-        <span id="modeBadge" class="text-xs px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--background)] font-medium">
-          当前：理想动平衡工况
-        </span>
+        <span id="modeBadge" class="text-xs px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--background)] font-medium"></span>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-xs whitespace-nowrap">
           <thead>
-            <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
-              <th class="py-2 px-2.5 font-semibold">结构类型</th>
-              <th class="py-2 px-2 font-semibold">主体/环密度比</th>
-              <th class="py-2 px-2 font-semibold text-right">总重 (g)</th>
-              <th class="py-2 px-2 font-semibold text-right">镶环占比</th>
-              <th class="py-2 px-2 font-semibold text-right">极惯量 I<sub>p</sub><br/><span class="font-normal">(g·cm²)</span></th>
-              <th class="py-2 px-2 font-semibold text-right">赤道惯量 I<sub>d</sub><br/><span class="font-normal">(g·cm²)</span></th>
-              <th class="py-2 px-2 font-semibold text-right">稳定比<br/>I<sub>p</sub>/I<sub>d</sub></th>
-              <th class="py-2 px-2 font-semibold text-right">R<sub>g</sub> / Z<sub>g</sub><br/><span class="font-normal">(临界 1.414)</span></th>
-              <th class="py-2 px-2 font-semibold text-right">初始转速<br/>(RPM)</th>
-              <th class="py-2 px-2 font-semibold text-right">初始角动量 L<sub>0</sub><br/><span class="font-normal">(mN·m·s)</span></th>
-              <th class="py-2 px-2 font-semibold text-right">预测空转<br/>(秒)</th>
-              <th class="py-2 px-2 font-semibold text-right">进动漂移率<br/><span id="precTorqueHeader" class="font-normal">(°/s @0.50mN·m)</span></th>
-              <th class="py-2 px-2.5 font-semibold">动平衡与结构刚度评估</th>
-            </tr>
+            <tr id="matrixHeadRow" class="border-b border-[var(--border)] text-[var(--muted-foreground)]"></tr>
           </thead>
           <tbody id="matrixBody" class="divide-y divide-[var(--border)]"></tbody>
         </table>
@@ -372,207 +367,734 @@
     </section>
 
     <!-- Engineering Insights Cards -->
-    <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1.5">
-        <div class="font-bold text-sm">1. 为什么“数控胶球外镶环”理论 I<sub>p</sub> 称王？</div>
-        <p class="text-[var(--muted-foreground)] leading-relaxed">
-          304 不锈钢与 POM 赛钢的密度比高达 <span class="text-[var(--foreground)] font-semibold">5.62 : 1</span>（铝-钢仅 <span class="text-[var(--foreground)] font-semibold">2.88 : 1</span>）。轻质塑料主体释放出超过一半的质量配额集中在最大半径 R 处，极大推高了 r² 权重下的极转动惯量 I<sub>p</sub> 与初始角动量。
-        </p>
-      </div>
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1.5">
-        <div class="font-bold text-sm">2. 为什么“内镶环”的稳定比 I<sub>p</sub>/I<sub>d</sub> 更占优？</div>
-        <p class="text-[var(--muted-foreground)] leading-relaxed">
-          赤道转动惯量 I<sub>d</sub> = ½I<sub>p</sub> + ∫z²dm。外镶环虽半径大，但轴向位置 |z| 靠近球体最外端，剧烈拉高 ∫z²dm；内镶环将重环轴向内收，压低 Z<sub>g</sub>，显著推高 I<sub>p</sub>/I<sub>d</sub> 与章动抗扰能力，同时外层主体保护配重环免受跌落移位。
-        </p>
-      </div>
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1.5">
-        <div class="font-bold text-sm">3. 理想与实战的分水岭：柔性转子与热失配</div>
-        <p class="text-[var(--muted-foreground)] leading-relaxed">
-          切换右上角「实战微扰」可见：POM 弹性模量仅约铝的 1/23、热膨胀系数是不锈钢的 6 倍以上。外镶重环胶球在高速离心与轻度磕碰下易发生界面微偏心与柔性抖动（Vibe），高频微蹭绳会迅速吞噬理论空转优势。
-        </p>
-      </div>
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1.5">
-        <div class="font-bold text-sm">4. 三物料解耦：铝核 + 钢内环 + PC外环</div>
-        <p class="text-[var(--muted-foreground)] leading-relaxed">
-          高刚度铝主体刚性承托内收不锈钢环，彻底杜绝塑料柔性塌缩；密度仅 <span class="text-[var(--foreground)] font-semibold">1.20</span> 的 CNC PC 外环负责撑起宽大包络与吸能护环，配合钛轴减死重，实现<span class="text-[var(--foreground)] font-semibold">全榜最高 I<sub>p</sub>/I<sub>d</sub></span> 与顶级实战续航双赢。
-        </p>
-      </div>
-    </section>
+    <section id="insightsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs"></section>
 
   </div>
 
   <script>
     // =========================================================================
+    // 0. I18N DICTIONARY (zh / en / ja / ko)
+    // =========================================================================
+    const FONT_STACKS = {
+      zh: "'PingFang SC', 'Hiragino Sans GB', 'HarmonyOS Sans SC', 'MiSans', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Segoe UI', system-ui, sans-serif",
+      en: "'Inter', 'Segoe UI', 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif",
+      ja: "'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Yu Gothic', 'Meiryo UI', 'Meiryo', 'Noto Sans CJK JP', 'Segoe UI', system-ui, sans-serif",
+      ko: "'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', 'Segoe UI', system-ui, sans-serif"
+    };
+
+    const I18N = {
+      zh: {
+        htmlLang: 'zh-CN',
+        title: '悠悠球非线性空转动力学求解器',
+        modeIdeal: '理想动平衡工况',
+        modeReal: '实战微扰 / 轻度磕碰',
+        resetParams: '重置标准参数',
+        toDark: '深色模式',
+        toLight: '浅色模式',
+        controlsTitle: '控制变量仿真参数（七类结构自动归一化至同一包络与目标质量）',
+        advExpand: '展开高级工程参数 ▾',
+        advCollapse: '收起高级工程参数 ▴',
+        toggleControls: '收起/展开',
+        presetsLabel: '快捷实验预设:',
+        presetStd: '标准竞技 (56×45 / 65g)',
+        presetWide: '超宽 (56×54 / 66g)',
+        presetMini: '小直径 (46×38 / 58g)',
+        presetOversize: '大直径 (62×46 / 68g)',
+        lblD: '外径 D',
+        lblW: '总宽 W',
+        lblM: '目标总重 M',
+        lblEk: '发球转动能 E<sub>k</sub>',
+        lblBearing: '轴承支承摩擦等级',
+        lblGap: '中缝宽度 G',
+        lblShape: '球型坡度 (V → W/H)',
+        lblBodyMetal: '金属主体材质',
+        lblRingMetal: '镶环配重材质',
+        lblAir: '空气密度 ρ<sub>air</sub>',
+        lblTorque: '倾覆测试矩 M<sub>ext</sub>',
+        lblVibe: '微扰 / 磕碰严重度',
+        shapeTags: ['V型直坡', 'W型均衡', 'H型深收腰'],
+        airTags: ['近真空腔', '高原低压', '常压空气'],
+        schematicHeading: '转子动力学物理建模原理图（软支承 · 天生超临界系统）',
+        schematicSub: '结构剖面、惯量张量、风阻标度与超临界倍数均与下方有限微元数值模型实时联动',
+        lblLs: '绳长 L<sub>s</sub>',
+        sectionHeading: '轴对称剖面与惯量密度分布镜像对比',
+        sectionSub: '左右半剖面实时对比任意两种结构的材料分布、极惯量贡献与回转半径标尺',
+        layerMat: '材料剖面',
+        layerIp: '极惯量热力 r³ρ',
+        layerIz: '轴向惩罚 rz²ρ',
+        badgeA: '左 A',
+        badgeB: '右 B',
+        criterionHtml: '自旋稳定判据: <span class="text-[var(--foreground)] font-semibold">R<sub>g</sub> &gt; √2·Z<sub>g</sub> (I<sub>p</sub>/I<sub>d</sub> &gt; 1)</span>',
+        centerPlane: '绳隙对称面 (z=0)',
+        matLabels: ['铝合金', 'CNC POM', 'CNC PC外环', '304不锈钢环', '钛中轴', '钢轴/轴承'],
+        heatLow: '低',
+        heatHighIp: '高 · 极惯量贡献 (r³·ρ：越红越强)',
+        heatHighIz: '高 · 轴向惩罚 (r·z²·ρ：越红越拖累稳定比)',
+        abLabels: ['极转动惯量 Ip', '自旋稳定比 Ip/Id', '预测空转时长', '进动漂移(越小越稳)'],
+        bVsA: 'B 相对 A:',
+        curveHeading: '空转动力学响应曲线 (RK4 求解)',
+        curveSubtitle: '悬停查看任意时刻各结构瞬时转速与衰减',
+        metricRpm: '转速 ω(t)',
+        metricAngmom: '角动量 L(t)',
+        radarHeading: '六维转子动力学综合性能雷达图',
+        radarSub: '点击下方标签可叠加/隐藏特定结构',
+        radarAxes: ['空转续航', '陀螺抗倾覆', '自旋稳定比', '动平衡/抗抖', '刚度与耐摔', '操控灵动性'],
+        matrixHeading: '七类悠悠球结构转子动力学数值对比矩阵',
+        matrixSub: '所有惯量、回转半径、转速及空转时间均由当前几何与能量参数实时微元积分求得；点击行可快速载入上方左侧对比模型',
+        modeBadgeIdeal: '当前：理想动平衡工况（出厂零偏心理论上限）',
+        modeBadgeReal: (pct) => `当前：实战微扰工况 (${pct}% 强度)`,
+        tableHeaders: {
+          type: '结构类型', ratio: '主体/环密度比', mass: '总重 (g)', ringFrac: '镶环占比',
+          ip: '极惯量 I<sub>p</sub><br/><span class="font-normal">(g·cm²)</span>',
+          id: '赤道惯量 I<sub>d</sub><br/><span class="font-normal">(g·cm²)</span>',
+          stab: '稳定比<br/>I<sub>p</sub>/I<sub>d</sub>',
+          rgzg: 'R<sub>g</sub> / Z<sub>g</sub><br/><span class="font-normal">(临界 1.414)</span>',
+          rpm: '初始转速<br/>(RPM)',
+          l0: '初始角动量 L<sub>0</sub><br/><span class="font-normal">(mN·m·s)</span>',
+          sleep: '预测空转<br/>(秒)',
+          prec: '进动漂移率',
+          eval: '动平衡与结构刚度评估'
+        },
+        massCapTitle: '受低密度与小体积包络限制，无法达到目标总重',
+        homogeneous: '1.00 : 1 (均质)',
+        secUnit: ' s',
+        bodyMetals: {
+          al6061: { name: '6061 铝', opt: '6061 铝合金 (2.70 g/cm³ · 常规壁厚)' },
+          al7075: { name: '7075 铝', opt: '7075 铝合金 (2.75 g/cm³ · 标准竞技)' },
+          al7068: { name: '7068 铝', opt: '7068 铝合金 (2.85 g/cm³ · 超薄壁 -12%)' },
+          mg:     { name: '镁合金',  opt: '镁合金超轻骨架 (1.78 g/cm³ · 极致比刚)' }
+        },
+        ringMetals: {
+          ss:       { name: '304不锈钢', short: '钢环', opt: '304 不锈钢 (7.93 g/cm³)' },
+          brass:    { name: '黄铜环',    short: '铜环', opt: '黄铜配重环 (8.50 g/cm³)' },
+          ti:       { name: '钛合金环',  short: '钛环', opt: '钛合金环 (4.43 g/cm³)' },
+          tungsten: { name: '烧结钨合金', short: '钨环', opt: '烧结钨合金 (18.0 g/cm³ · 极限密度)' }
+        },
+        bearings: {
+          ceramic:     { label: '干转陶瓷自定心', opt: '干转 10 珠陶瓷自定心 (超低阻)' },
+          steel_clean: { label: '微油精密钢轴承', opt: '微油 10 珠精密钢轴承 (标准竞技)' },
+          steel_lubed: { label: '常规润滑平轴承', opt: '常规润滑平轴承 (偏心/高粘滞)' }
+        },
+        models: {
+          mono_metal:    { name: '单金属球', short: '单金属', sub: '整体 CNC 铝合金', note: '极佳：一体成型无异质界面，抗摔无环移位风险' },
+          cnc_plastic:   { name: '数控胶球', short: '数控胶球', sub: 'CNC POM + 金属轴套', note: '良好：一体厚壁塑料，仅中心金属轴座存在装配界' },
+          metal_inner:   { name: '金属内镶环球', short: '金属内环', sub: '薄壁铝身 + 内嵌不锈钢环', note: '优秀：铝壳包覆保护配重环，跌落不易失衡、稳顺兼具' },
+          metal_outer:   { name: '金属外镶环球', short: '金属外环', sub: '超薄铝身 + 外缘不锈钢环', note: '中等：外环承受冲击且高(Ip-Id)放大偶不平衡敏感度' },
+          plastic_inner: { name: '数控胶球内镶环球', short: '胶球内环', sub: 'CNC POM + 内嵌重不锈钢环', note: '中偏下：塑料保护内环防脱，但热胀冷缩与低模量易致微抖' },
+          plastic_outer: { name: '数控胶球外镶环球', short: '胶球外环', sub: 'CNC POM + 外缘重不锈钢环', note: '敏感：重环悬臂于柔性低模量外缘，热失配与磕碰极易起抖' },
+          tri_material:  { name: '三物料球', short: '三物料', sub: '铝主体 + 钢内环 + PC外环 + 钛轴', note: '极佳：铝核刚性托钢内环+外层PC吸能防磕，超宽稳健且耐造' }
+        },
+        sch: {
+          modeIdeal: '理想动平衡',
+          modeReal: '实战微扰',
+          boxTitle: '软支承 → 天生超临界',
+          boxL1: (w) => `临界转速 ωcr = √(g / Ls) ≈ ${w} rad/s`,
+          boxL2: (rcr, r0, sr) => `≈ ${rcr} RPM ≪ 工作 ${r0} RPM (${sr}×)`,
+          boxL3: '⇒ 转子自动定心，静不平衡量 e 不外显',
+          boxL4: '注：偶不平衡 (Ip − Id)αω² 仍诱发摇摆与蹭绳',
+          stringLbl: (ls) => `绳 = 软支承 (Ls = ${ls} m)`,
+          spinLbl: (rpm) => `自转 ω = ${rpm} RPM`,
+          gyroTitle: '陀螺角动量',
+          gyroSub: (l) => `L = Ip·ω = ${l} mN·m·s`,
+          idTitle: '横向(赤道)惯量 Id',
+          idSub: (r, ok) => `要求 Ip > Id（当前 ${r} ${ok ? '✓' : '⚠ 失稳'}）`,
+          windTitle: '风阻 ∝ ω² R⁵',
+          windSub: (r, s, p) => `R=${r} mm（较基准 ${s}${p}%）`,
+          imbTitle: '不平衡量 e / 偶不平衡 α',
+          imbSub1: (bl) => `越小，甩动幅值与蹭绳衰减越小（抗抖：${bl}）`,
+          imbSub2: (cp) => `偶不平衡放大因子 (Ip − Id)/Ip = ${cp}%`,
+          balBest: '极佳', balGood: '良好/中等', balSens: '较敏感',
+          bearingTitle: '球轴承：隔离自转，同时传递拖曳力矩',
+          bearingSub: (b, t, p) => `当前：${b} · 预测空转 ${t} s · 进动漂移 ${p}°/s`,
+          wTriTitle: '三物料解耦（铝核 + 钢内环 + PC外环）',
+          wTri1: (rf, zg) => `内环占 ${rf}% 压低 Zg=${zg}mm · 钛轴减中心死重`,
+          wTri2: '外层 PC (ρ=1.20) 撑宽吸能防移环，Ip/Id 顶尖',
+          wOutPTitle: '外环重配重（重环 + POM 轻骨）',
+          wOutMTitle: '外环配重（金属外镶）',
+          wOut1: (rf, rg) => `质量推向最大半径 R · 环占比 ${rf}% · Rg=${rg}mm`,
+          wOut2P: '高密度比冲刺最高 Ip，但柔性外缘怕摔/热失配',
+          wOut2M: '外缘配重拉高角动量，但大 |z| 略压低 Ip/Id',
+          wInPTitle: '内嵌重环 + POM 外壳包覆',
+          wInMTitle: '内嵌配重环（铝壳包覆保护）',
+          wIn1: (rf, zg) => `环轴向内收压低 Zg=${zg}mm · 环占比 ${rf}%`,
+          wIn2P: 'Ip/Id 高且防脱环，但塑料热胀系数仍高于金属',
+          wIn2M: '高稳定比 Ip/Id，外铝抗摔防移位最稳健',
+          wPomTitle: '一体厚壁 CNC POM 外缘',
+          wPom1: (rg) => `无金属环（ρ=1.41）· 质量内收 · Rg=${rg}mm`,
+          wPom2: '中心含金属轴座嵌件，空转最低但手感轻快温润',
+          wMonoTitle: '一体成型 CNC 铝合金外缘',
+          wMono1: (rg, zg) => `均质一体化无环界 · Rg=${rg}mm · Zg=${zg}mm`,
+          wMono2: '无环松动与热失配隐患，动平衡与耐摔性极佳'
+        },
+        insights: [
+          ['1. 为什么“数控胶球外镶环”理论 I<sub>p</sub> 称王？', '304 不锈钢与 POM 赛钢的密度比高达 <span class="text-[var(--foreground)] font-semibold">5.62 : 1</span>（铝-钢仅 <span class="text-[var(--foreground)] font-semibold">2.88 : 1</span>）。轻质塑料主体释放出超过一半的质量配额集中在最大半径 R 处，极大推高了 r² 权重下的极转动惯量 I<sub>p</sub> 与初始角动量。'],
+          ['2. 为什么“内镶环”的稳定比 I<sub>p</sub>/I<sub>d</sub> 更占优？', '赤道转动惯量 I<sub>d</sub> = ½I<sub>p</sub> + ∫z²dm。外镶环虽半径大，但轴向位置 |z| 靠近球体最外端，剧烈拉高 ∫z²dm；内镶环将重环轴向内收，压低 Z<sub>g</sub>，显著推高 I<sub>p</sub>/I<sub>d</sub> 与章动抗扰能力，同时外层主体保护配重环免受跌落移位。'],
+          ['3. 理想与实战的分水岭：柔性转子与热失配', '切换右上角「实战微扰」可见：POM 弹性模量仅约铝的 1/23、热膨胀系数是不锈钢的 6 倍以上。外镶重环胶球在高速离心与轻度磕碰下易发生界面微偏心与柔性抖动（Vibe），高频微蹭绳会迅速吞噬理论空转优势。'],
+          ['4. 三物料解耦：铝核 + 钢内环 + PC外环', '高刚度铝主体刚性承托内收不锈钢环，彻底杜绝塑料柔性塌缩；密度仅 <span class="text-[var(--foreground)] font-semibold">1.20</span> 的 CNC PC 外环负责撑起宽大包络与吸能护环，配合钛轴减死重，实现<span class="text-[var(--foreground)] font-semibold">全榜最高 I<sub>p</sub>/I<sub>d</sub></span> 与顶级实战续航双赢。']
+        ]
+      },
+      en: {
+        htmlLang: 'en',
+        title: 'Yo-Yo Nonlinear Spin Dynamics Solver',
+        modeIdeal: 'Ideal Balanced',
+        modeReal: 'Real-World Vibe',
+        resetParams: 'Reset',
+        toDark: 'Dark',
+        toLight: 'Light',
+        controlsTitle: 'Controlled Simulation Parameters (all 7 designs normalized to same envelope & target mass)',
+        advExpand: 'Advanced Engineering ▾',
+        advCollapse: 'Hide Advanced ▴',
+        toggleControls: 'Controls',
+        presetsLabel: 'Presets:',
+        presetStd: 'Standard (56×45 / 65g)',
+        presetWide: 'Wide (56×54 / 66g)',
+        presetMini: 'Small Dia (46×38 / 58g)',
+        presetOversize: 'Large Dia (62×46 / 68g)',
+        lblD: 'Diameter D',
+        lblW: 'Width W',
+        lblM: 'Target Mass M',
+        lblEk: 'Throw Energy E<sub>k</sub>',
+        lblBearing: 'Bearing Friction Class',
+        lblGap: 'Gap Width G',
+        lblShape: 'Catch Profile (V → W/H)',
+        lblBodyMetal: 'Metal Body Alloy',
+        lblRingMetal: 'Weight Ring Alloy',
+        lblAir: 'Air Density ρ<sub>air</sub>',
+        lblTorque: 'Tilt Torque M<sub>ext</sub>',
+        lblVibe: 'Disturbance Severity',
+        shapeTags: ['V-Shape', 'W-Balanced', 'Deep H'],
+        airTags: ['Near-Vacuum', 'High Altitude', 'Sea Level'],
+        schematicHeading: 'Rotor Dynamics Schematic (Soft-Support · Supercritical System)',
+        schematicSub: 'Cross-section geometry, inertia tensor, windage scaling & supercritical ratio update live with the FEM solver',
+        lblLs: 'String L<sub>s</sub>',
+        sectionHeading: 'Axisymmetric Cross-Section & Inertia Heatmap',
+        sectionSub: 'Mirror comparison of material layout, polar inertia r³ρ and axial penalty rz²ρ with gyration radii',
+        layerMat: 'Materials',
+        layerIp: 'Polar r³ρ',
+        layerIz: 'Axial rz²ρ',
+        badgeA: 'Left A',
+        badgeB: 'Right B',
+        criterionHtml: 'Stability Criterion: <span class="text-[var(--foreground)] font-semibold">R<sub>g</sub> &gt; √2·Z<sub>g</sub> (I<sub>p</sub>/I<sub>d</sub> &gt; 1)</span>',
+        centerPlane: 'String Plane (z=0)',
+        matLabels: ['Aluminum', 'CNC POM', 'CNC PC Rim', '304 Steel Ring', 'Ti Axle', 'Steel Core'],
+        heatLow: 'Low',
+        heatHighIp: 'High · Polar Inertia (r³·ρ)',
+        heatHighIz: 'High · Axial Penalty (r·z²·ρ)',
+        abLabels: ['Polar Inertia Ip', 'Stability Ip/Id', 'Sleep Time', 'Precession (lower=better)'],
+        bVsA: 'B vs A:',
+        curveHeading: 'Spin Decay Curves (RK4 Solver)',
+        curveSubtitle: 'Hover to inspect instantaneous RPM or angular momentum',
+        metricRpm: 'Speed ω(t)',
+        metricAngmom: 'Momentum L(t)',
+        radarHeading: '6-Axis Rotor Dynamics Radar',
+        radarSub: 'Click chips below to show/hide specific architectures',
+        radarAxes: ['Spin Time', 'Gyro Resist', 'Stability Ratio', 'Balance / Anti-Vibe', 'Stiffness / Tough', 'Agility'],
+        matrixHeading: '7-Architecture Rotor Dynamics Matrix',
+        matrixSub: 'All inertia, gyration, RPM and sleep metrics are integrated live; click any row to load into Left A',
+        modeBadgeIdeal: 'Mode: Ideal Balanced (zero eccentricity theoretical limit)',
+        modeBadgeReal: (pct) => `Mode: Real-World Vibe (${pct}% severity)`,
+        tableHeaders: {
+          type: 'Architecture', ratio: 'Density Ratio', mass: 'Mass (g)', ringFrac: 'Ring %',
+          ip: 'Polar I<sub>p</sub><br/><span class="font-normal">(g·cm²)</span>',
+          id: 'Equat. I<sub>d</sub><br/><span class="font-normal">(g·cm²)</span>',
+          stab: 'Ratio<br/>I<sub>p</sub>/I<sub>d</sub>',
+          rgzg: 'R<sub>g</sub> / Z<sub>g</sub><br/><span class="font-normal">(crit 1.414)</span>',
+          rpm: 'Init RPM',
+          l0: 'Init L<sub>0</sub><br/><span class="font-normal">(mN·m·s)</span>',
+          sleep: 'Sleep<br/>(s)',
+          prec: 'Precession',
+          eval: 'Balance & Stiffness Assessment'
+        },
+        massCapTitle: 'Limited by low density & compact envelope; cannot reach target mass',
+        homogeneous: '1.00 : 1 (Mono)',
+        secUnit: ' s',
+        bodyMetals: {
+          al6061: { name: '6061 Al', opt: '6061 Aluminum (2.70 g/cm³ · Std wall)' },
+          al7075: { name: '7075 Al', opt: '7075 Aluminum (2.75 g/cm³ · Comp std)' },
+          al7068: { name: '7068 Al', opt: '7068 Aluminum (2.85 g/cm³ · -12% wall)' },
+          mg:     { name: 'Mg Alloy', opt: 'Magnesium Alloy (1.78 g/cm³ · Ultra-light)' }
+        },
+        ringMetals: {
+          ss:       { name: '304 SS', short: 'SS', opt: '304 Stainless Steel (7.93 g/cm³)' },
+          brass:    { name: 'Brass', short: 'Brass', opt: 'Brass Ring (8.50 g/cm³)' },
+          ti:       { name: 'Titanium', short: 'Ti', opt: 'Titanium Ring (4.43 g/cm³)' },
+          tungsten: { name: 'Tungsten', short: 'W', opt: 'Sintered Tungsten (18.0 g/cm³)' }
+        },
+        bearings: {
+          ceramic:     { label: 'Dry Ceramic 10-ball', opt: 'Dry 10-Ball Ceramic Concave (ultra-low)' },
+          steel_clean: { label: 'Clean Steel 10-ball', opt: 'Lightly-Oiled 10-Ball Steel (comp std)' },
+          steel_lubed: { label: 'Lubed Flat Bearing', opt: 'Lubricated Flat Bearing (high drag)' }
+        },
+        models: {
+          mono_metal:    { name: 'Mono-Metal', short: 'Mono Al', sub: 'Solid CNC Aluminum', note: 'Excellent: zero ring seam, highest drop & balance durability' },
+          cnc_plastic:   { name: 'CNC Plastic', short: 'CNC POM', sub: 'CNC POM + Metal Hub', note: 'Good: solid thick plastic shell, only central hub insert seam' },
+          metal_inner:   { name: 'Metal Inner-Rim', short: 'Al Inner', sub: 'Thin Al Body + Inner SS Ring', note: 'Very good: aluminum shell shields ring; balanced & durable' },
+          metal_outer:   { name: 'Metal Outer-Rim', short: 'Al Outer', sub: 'Ultra-thin Al + Outer SS Ring', note: 'Moderate: exposed rim takes impact; higher (Ip-Id) vibe sensitivity' },
+          plastic_inner: { name: 'POM Inner-Rim', short: 'POM Inner', sub: 'CNC POM + Inner SS Ring', note: 'Fair: shell shields ring, but CTE mismatch & low modulus add vibe' },
+          plastic_outer: { name: 'POM Outer-Rim', short: 'POM Outer', sub: 'CNC POM + Outer SS Ring', note: 'Sensitive: heavy rim cantilevered on soft POM; prone to vibe on hits' },
+          tri_material:  { name: 'Tri-Material', short: 'Tri-Mat', sub: 'Al Core + SS Inner + PC Rim + Ti Axle', note: 'Excellent: stiff Al holds SS inner ring; PC rim absorbs shock & stays wide' }
+        },
+        sch: {
+          modeIdeal: 'Ideal Balanced',
+          modeReal: 'Real Vibe',
+          boxTitle: 'Soft Support → Supercritical',
+          boxL1: (w) => `Critical ωcr = √(g / Ls) ≈ ${w} rad/s`,
+          boxL2: (rcr, r0, sr) => `≈ ${rcr} RPM ≪ Op. ${r0} RPM (${sr}×)`,
+          boxL3: '⇒ Self-centering; static unbalance e suppressed',
+          boxL4: 'Note: couple unbalance (Ip−Id)αω² still excites wobble',
+          stringLbl: (ls) => `String = Soft Support (Ls = ${ls} m)`,
+          spinLbl: (rpm) => `Spin ω = ${rpm} RPM`,
+          gyroTitle: 'Angular Momentum',
+          gyroSub: (l) => `L = Ip·ω = ${l} mN·m·s`,
+          idTitle: 'Equatorial Inertia Id',
+          idSub: (r, ok) => `Need Ip > Id (Now ${r} ${ok ? '✓' : '⚠ Unstable'})`,
+          windTitle: 'Windage ∝ ω² R⁵',
+          windSub: (r, s, p) => `R=${r} mm (${s}${p}% vs base)`,
+          imbTitle: 'Unbalance e / Couple α',
+          imbSub1: (bl) => `Lower = less wobble & string rub (Robust: ${bl})`,
+          imbSub2: (cp) => `Couple factor (Ip − Id)/Ip = ${cp}%`,
+          balBest: 'High', balGood: 'Med', balSens: 'Low',
+          bearingTitle: 'Ball Bearing: Isolates Spin, Carries Drag',
+          bearingSub: (b, t, p) => `Now: ${b} · Sleep ${t} s · Precess ${p}°/s`,
+          wTriTitle: 'Tri-Material Decoupling (Al + SS + PC)',
+          wTri1: (rf, zg) => `Inner ring ${rf}% lowers Zg=${zg}mm · Ti axle`,
+          wTri2: 'PC rim (ρ=1.20) widens profile; top Ip/Id',
+          wOutPTitle: 'Outer Weight Ring (Steel + POM)',
+          wOutMTitle: 'Outer Weight Ring (Bimetal)',
+          wOut1: (rf, rg) => `Mass pushed to max R · ${rf}% · Rg=${rg}mm`,
+          wOut2P: 'Max Ip via high density ratio; softer outer edge',
+          wOut2M: 'Boosts L, but high |z| trims Ip/Id ratio',
+          wInPTitle: 'Inner Weight Ring + POM Shell',
+          wInMTitle: 'Inner Weight Ring (Al-Shielded)',
+          wIn1: (rf, zg) => `Inward shift lowers Zg=${zg}mm · ${rf}%`,
+          wIn2P: 'High Ip/Id & shielded; CTE higher than steel',
+          wIn2M: 'Strong Ip/Id; aluminum protects ring on drops',
+          wPomTitle: 'Monolithic Thick CNC POM Rim',
+          wPom1: (rg) => `No ring (ρ=1.41) · Inward mass · Rg=${rg}mm`,
+          wPom2: 'Metal hub insert; lowest sleep, agile & soft feel',
+          wMonoTitle: 'Solid CNC Aluminum Rim',
+          wMono1: (rg, zg) => `Seamless alloy · Rg=${rg}mm · Zg=${zg}mm`,
+          wMono2: 'Zero ring slip or CTE mismatch; ultra durable'
+        },
+        insights: [
+          ['1. Why POM Outer-Rim Leads Theoretical I<sub>p</sub>', '304 stainless to POM density ratio reaches <span class="text-[var(--foreground)] font-semibold">5.62 : 1</span> (vs <span class="text-[var(--foreground)] font-semibold">2.88 : 1</span> for Al–SS). A featherweight body frees over half the mass budget for max radius R, surging r²-weighted polar inertia I<sub>p</sub>.'],
+          ['2. Why Inner-Rim Wins Stability Ratio I<sub>p</sub>/I<sub>d</sub>', 'Equatorial inertia I<sub>d</sub> = ½I<sub>p</sub> + ∫z²dm. Outer rings sit at large |z|, spiking ∫z²dm. Inner rings pull heavy mass axially inward, lowering Z<sub>g</sub> to maximize I<sub>p</sub>/I<sub>d</sub> and shielding the ring from drops.'],
+          ['3. Ideal vs Reality: Soft Rotor & Thermal Mismatch', 'Toggle “Real-World Vibe”: POM modulus is ~1/23 of aluminum and its CTE is 6× steel. Under high-RPM centrifugal load or minor dings, rim slip & flex induce vibe that rapidly erodes theoretical sleep time.'],
+          ['4. Tri-Material Decoupling: Al + SS Inner + PC Rim', 'A stiff aluminum core rigidly seats the inward steel ring, eliminating plastic flex. The <span class="text-[var(--foreground)] font-semibold">1.20 g/cm³</span> CNC PC outer rim builds width and absorbs impacts with a Ti axle for <span class="text-[var(--foreground)] font-semibold">top I<sub>p</sub>/I<sub>d</sub></span> and real-world spin.']
+        ]
+      },
+      ja: {
+        htmlLang: 'ja',
+        title: 'ヨーヨー非線形スリープ動力学ソルバー',
+        modeIdeal: '理想バランス状態',
+        modeReal: '実戦微振 / 軽度打痕',
+        resetParams: '標準にリセット',
+        toDark: 'ダーク',
+        toLight: 'ライト',
+        controlsTitle: '制御変数シミュレーション（全7構造を同一外形・目標重量に正規化）',
+        advExpand: '高度な工学パラメータ ▾',
+        advCollapse: '詳細を閉じる ▴',
+        toggleControls: '表示切替',
+        presetsLabel: 'プリセット:',
+        presetStd: '標準競技 (56×45 / 65g)',
+        presetWide: '超ワイド (56×54 / 66g)',
+        presetMini: '小径 (46×38 / 58g)',
+        presetOversize: '大径 (62×46 / 68g)',
+        lblD: '外径 D',
+        lblW: '全幅 W',
+        lblM: '目標重量 M',
+        lblEk: '投入エネルギー E<sub>k</sub>',
+        lblBearing: 'ベアリング摩擦等級',
+        lblGap: 'ギャップ幅 G',
+        lblShape: '形状勾配 (V → W/H)',
+        lblBodyMetal: '金属ボディ材質',
+        lblRingMetal: 'ウエイトリム材質',
+        lblAir: '空気密度 ρ<sub>air</sub>',
+        lblTorque: '外乱トルク M<sub>ext</sub>',
+        lblVibe: '微振 / 打痕レベル',
+        shapeTags: ['V型ストレート', 'W型バランス', 'H型深絞り'],
+        airTags: ['ほぼ真空', '高地低圧', '標準大気'],
+        schematicHeading: 'ローター動力学モデル図（ソフトサポート・超臨界システム）',
+        schematicSub: '断面形状・慣性テンソル・空気抵抗・超臨界倍率が下の有限要素計算とリアルタイム連動',
+        lblLs: '紐長 L<sub>s</sub>',
+        sectionHeading: '軸対称断面＆慣性密度ヒートマップ比較',
+        sectionSub: '左右半断面で2構造の材質分布・極慣性寄与 r³ρ・軸方向ペナルティ rz²ρ を比較',
+        layerMat: '材質断面',
+        layerIp: '極慣性 r³ρ',
+        layerIz: '軸方向 rz²ρ',
+        badgeA: '左 A',
+        badgeB: '右 B',
+        criterionHtml: '安定判別式: <span class="text-[var(--foreground)] font-semibold">R<sub>g</sub> &gt; √2·Z<sub>g</sub> (I<sub>p</sub>/I<sub>d</sub> &gt; 1)</span>',
+        centerPlane: 'ストリング面 (z=0)',
+        matLabels: ['アルミ合金', 'CNC POM', 'CNC PC外周', '304ステンレス', 'チタン軸', '軸/ベアリング'],
+        heatLow: '低',
+        heatHighIp: '高 · 極慣性寄与 (r³·ρ)',
+        heatHighIz: '高 · 軸方向負荷 (r·z²·ρ)',
+        abLabels: ['極慣性モーメント Ip', '安定比 Ip/Id', '予測スリープ', '歳差ドリフト(低=安定)'],
+        bVsA: 'B 対 A:',
+        curveHeading: 'スリープ減衰応答曲線 (RK4 解法)',
+        curveSubtitle: 'カーソルを重ねて各時刻の回転数・角運動量を表示',
+        metricRpm: '回転数 ω(t)',
+        metricAngmom: '角運動量 L(t)',
+        radarHeading: '6軸ローター動力学レーダーチャート',
+        radarSub: '下部のタグで比較対象を表示・非表示',
+        radarAxes: ['スリープ持続', '傾き耐性', '安定比', 'バランス/防振', '剛性/耐久', '操作の軽快さ'],
+        matrixHeading: '全7構造 ローター動力学数値比較マトリクス',
+        matrixSub: '全ての慣性・回転半径・回転数・スリープ時間はリアルタイム積分値。行クリックで左Aに読込',
+        modeBadgeIdeal: '現在：理想バランス状態（偏心ゼロの理論上限）',
+        modeBadgeReal: (pct) => `現在：実戦微振状態 (${pct}% 強度)`,
+        tableHeaders: {
+          type: '構造タイプ', ratio: '本体/リム密度比', mass: '重量 (g)', ringFrac: 'リム比率',
+          ip: '極慣性 I<sub>p</sub><br/><span class="font-normal">(g·cm²)</span>',
+          id: '赤道慣性 I<sub>d</sub><br/><span class="font-normal">(g·cm²)</span>',
+          stab: '安定比<br/>I<sub>p</sub>/I<sub>d</sub>',
+          rgzg: 'R<sub>g</sub> / Z<sub>g</sub><br/><span class="font-normal">(臨界 1.414)</span>',
+          rpm: '初速<br/>(RPM)',
+          l0: '初期角運動量 L<sub>0</sub><br/><span class="font-normal">(mN·m·s)</span>',
+          sleep: '予測スリープ<br/>(秒)',
+          prec: '歳差ドリフト',
+          eval: 'バランス・剛性評価'
+        },
+        massCapTitle: '低密度・小体積の制約により目標重量に到達できません',
+        homogeneous: '1.00 : 1 (均質)',
+        secUnit: ' 秒',
+        bodyMetals: {
+          al6061: { name: '6061アルミ', opt: '6061 アルミ (2.70 g/cm³ · 標準肉厚)' },
+          al7075: { name: '7075アルミ', opt: '7075 アルミ (2.75 g/cm³ · 競技標準)' },
+          al7068: { name: '7068アルミ', opt: '7068 アルミ (2.85 g/cm³ · 薄肉 -12%)' },
+          mg:     { name: 'マグネシウム', opt: 'マグネシウム合金 (1.78 g/cm³ · 超軽量)' }
+        },
+        ringMetals: {
+          ss:       { name: '304ステンレス', short: 'SUS', opt: '304 ステンレス (7.93 g/cm³)' },
+          brass:    { name: '真鍮', short: '真鍮', opt: '真鍮リム (8.50 g/cm³)' },
+          ti:       { name: 'チタン', short: 'Ti', opt: 'チタンリム (4.43 g/cm³)' },
+          tungsten: { name: 'タングステン', short: 'W', opt: '焼結タングステン (18.0 g/cm³)' }
+        },
+        bearings: {
+          ceramic:     { label: 'ドライ10球セラミック', opt: 'ドライ10球セラミック曲面 (超低抵抗)' },
+          steel_clean: { label: '微油10球精密スチール', opt: '微油10球精密スチール (競技標準)' },
+          steel_lubed: { label: '注油フラット軸受', opt: '通常注油フラット (高粘性抵抗)' }
+        },
+        models: {
+          mono_metal:    { name: 'モノメタル', short: 'モノメタル', sub: '一体削り出しアルミ', note: '最良：継ぎ目なし、耐衝撃性とブレ耐性が最高水準' },
+          cnc_plastic:   { name: '削り出しプラ', short: '削り出しプラ', sub: 'CNC POM + 金属軸受座', note: '良好：厚肉一体プラ、中心の軸受座のみ異材接合' },
+          metal_inner:   { name: 'メタル・インナーリム', short: '金属インナー', sub: '薄肉アルミ + 内蔵SUSリム', note: '優秀：アルミ外殻がリムを保護、安定性と耐久を両立' },
+          metal_outer:   { name: 'メタル・アウターリム', short: '金属アウター', sub: '超薄アルミ + 外周SUSリム', note: '普通：衝撃がリム直撃、大(Ip-Id)で偶不釣合いに敏感' },
+          plastic_inner: { name: 'プラ・インナーリム', short: 'プラインナー', sub: 'CNC POM + 内蔵SUSリム', note: 'やや注意：外殻で保護するが熱膨張差と低剛性で微振' },
+          plastic_outer: { name: 'プラ・アウターリム', short: 'プラアウター', sub: 'CNC POM + 外周SUSリム', note: '敏感：軟質POM外周に重量リムが片持ちされブレやすい' },
+          tri_material:  { name: 'トライマテリアル', short: '3素材構造', sub: 'アルミ核+SUS内+PC外+Ti軸', note: '最良：高剛性アルミ＋衝撃吸収PC外周、超幅広でも高安定' }
+        },
+        sch: {
+          modeIdeal: '理想バランス',
+          modeReal: '実戦微振',
+          boxTitle: 'ソフトサポート → 超臨界運転',
+          boxL1: (w) => `臨界速度 ωcr = √(g / Ls) ≈ ${w} rad/s`,
+          boxL2: (rcr, r0, sr) => `≈ ${rcr} RPM ≪ 動作 ${r0} RPM (${sr}×)`,
+          boxL3: '⇒ 自動調心し、静不釣合い e は顕在化せず',
+          boxL4: '注：偶不釣合い (Ip − Id)αω² は揺れと紐擦れを誘発',
+          stringLbl: (ls) => `紐 = 軟支持 (Ls = ${ls} m)`,
+          spinLbl: (rpm) => `自転 ω = ${rpm} RPM`,
+          gyroTitle: 'ジャイロ角運動量',
+          gyroSub: (l) => `L = Ip·ω = ${l} mN·m·s`,
+          idTitle: '赤道慣性 Id',
+          idSub: (r, ok) => `条件 Ip > Id（現在 ${r} ${ok ? '✓' : '⚠ 不安定'}）`,
+          windTitle: '空気抵抗 ∝ ω² R⁵',
+          windSub: (r, s, p) => `R=${r} mm（基準比 ${s}${p}%）`,
+          imbTitle: '不釣合い e / 偶不釣合い α',
+          imbSub1: (bl) => `小さいほどブレ・減衰低減（耐振：${bl}）`,
+          imbSub2: (cp) => `偶不釣合い増幅係数 (Ip − Id)/Ip = ${cp}%`,
+          balBest: '最良', balGood: '良好/中', balSens: '敏感',
+          bearingTitle: 'ボールベアリング：自転を分離し抵抗を伝達',
+          bearingSub: (b, t, p) => `現在：${b} · 予測 ${t} 秒 · 歳差 ${p}°/s`,
+          wTriTitle: '3素材分離設計（Al + SUS + PC）',
+          wTri1: (rf, zg) => `内リム ${rf}% で Zg=${zg}mm を低減 · Ti軸`,
+          wTri2: 'PC外周 (ρ=1.20) で幅広・耐衝撃、Ip/Id最高峰',
+          wOutPTitle: '外周重リム（SUS + POM軽量骨格）',
+          wOutMTitle: '外周ウエイトリム（バイメタル）',
+          wOut1: (rf, rg) => `最大半径Rへ質量集中 · ${rf}% · Rg=${rg}mm`,
+          wOut2P: '高密度比で理論Ip最大だが軟質外周は打痕に注意',
+          wOut2M: '角運動量は高いが大|z|がIp/Id比をやや圧迫',
+          wInPTitle: '内蔵重リム + POM外殻保護',
+          wInMTitle: '内蔵ウエイトリム（アルミ保護）',
+          wIn1: (rf, zg) => `軸方向内寄りで Zg=${zg}mm · ${rf}%`,
+          wIn2P: '高Ip/Idで脱落防止、ただし熱膨張差は残る',
+          wIn2M: '高い安定比Ip/Id、外殻アルミが衝撃から保護',
+          wPomTitle: '一体厚肉 CNC POM 外周',
+          wPom1: (rg) => `リムレス (ρ=1.41) · 内寄り配分 · Rg=${rg}mm`,
+          wPom2: '中心に金属軸座、スリープ短いが軽快な操作感',
+          wMonoTitle: '一体削り出し CNC アルミ外周',
+          wMono1: (rg, zg) => `均質一体・継ぎ目なし · Rg=${rg}mm · Zg=${zg}mm`,
+          wMono2: 'リム緩みや熱膨張差ゼロ、耐久・安定性極上'
+        },
+        insights: [
+          ['1. なぜ「プラ外周リム」が理論 I<sub>p</sub> 首位なのか？', 'SUS304とPOMの密度比は <span class="text-[var(--foreground)] font-semibold">5.62 : 1</span>（アルミ比 <span class="text-[var(--foreground)] font-semibold">2.88 : 1</span>）。軽量プラボディにより質量の半分以上を最大半径Rへ集中でき、r²重みの I<sub>p</sub> が最大化されます。'],
+          ['2. なぜ「インナーリム」の安定比 I<sub>p</sub>/I<sub>d</sub> が優れるか？', '赤道慣性 I<sub>d</sub> = ½I<sub>p</sub> + ∫z²dm。外周リムは大きな |z| が ∫z²dm を押し上げますが、インナーリムは重心を軸内側へ寄せ Z<sub>g</sub> を低減し、高い安定比と耐衝撃保護を両立します。'],
+          ['3. 理論と実戦の差：軟質ボディと熱膨張差', '「実戦微振」モードで確認可能。POMの弾性率はアルミの約1/23、熱膨張率は鉄の6倍以上。高回転や軽微な打痕で生じる微細ズレと微振が、理論上のスリープ優位を急速に削ります。'],
+          ['4. 3素材分離設計：アルミ核＋SUS内＋PC外周', '高剛性アルミが内蔵SUSリムを強固に保持し、密度 <span class="text-[var(--foreground)] font-semibold">1.20</span> のCNC PC外周がワイドな輪郭と衝撃吸収を担当。チタン軸と合わせ<span class="text-[var(--foreground)] font-semibold">最高の I<sub>p</sub>/I<sub>d</sub></span> と実戦耐久を両立します。']
+        ]
+      },
+      ko: {
+        htmlLang: 'ko',
+        title: '요요 비선형 슬립 동역학 솔버',
+        modeIdeal: '이상 밸런스 조건',
+        modeReal: '실전 미세진동 / 충격',
+        resetParams: '기본값 복원',
+        toDark: '다크',
+        toLight: '라이트',
+        controlsTitle: '제어변수 시뮬레이션 (7종 구조를 동일 외형·목표 무게로 정규화)',
+        advExpand: '고급 공학 파라미터 ▾',
+        advCollapse: '고급 설정 접기 ▴',
+        toggleControls: '설정 토글',
+        presetsLabel: '프리셋:',
+        presetStd: '표준 경기 (56×45 / 65g)',
+        presetWide: '초광폭 (56×54 / 66g)',
+        presetMini: '소직경 (46×38 / 58g)',
+        presetOversize: '대직경 (62×46 / 68g)',
+        lblD: '외경 D',
+        lblW: '전체 폭 W',
+        lblM: '목표 무게 M',
+        lblEk: '투척 에너지 E<sub>k</sub>',
+        lblBearing: '베어링 마찰 등급',
+        lblGap: '갭 폭 G',
+        lblShape: '형태 구배 (V → W/H)',
+        lblBodyMetal: '금속 바디 재질',
+        lblRingMetal: '웨이트 림 재질',
+        lblAir: '공기 밀도 ρ<sub>air</sub>',
+        lblTorque: '기울기 토크 M<sub>ext</sub>',
+        lblVibe: '미세진동 / 충격 강도',
+        shapeTags: ['V형 직선', 'W형 균형', 'H형 깊은 컷'],
+        airTags: ['근진공', '고지대 저압', '표준 대기'],
+        schematicHeading: '로터 동역학 모델도 (연지지 · 천연 초임계 시스템)',
+        schematicSub: '단면 형상, 관성 텐서, 공기저항, 초임계 배수가 하단 유한요소 해석과 실시간 연동됩니다',
+        lblLs: '줄 길이 L<sub>s</sub>',
+        sectionHeading: '축대칭 단면 및 관성 밀도 히트맵 비교',
+        sectionSub: '좌우 반단면으로 두 구조의 재질 분포, 극관성 기여 r³ρ, 축방향 페널티 rz²ρ 비교',
+        layerMat: '재질 단면',
+        layerIp: '극관성 r³ρ',
+        layerIz: '축방향 rz²ρ',
+        badgeA: '좌 A',
+        badgeB: '우 B',
+        criterionHtml: '안정 판별식: <span class="text-[var(--foreground)] font-semibold">R<sub>g</sub> &gt; √2·Z<sub>g</sub> (I<sub>p</sub>/I<sub>d</sub> &gt; 1)</span>',
+        centerPlane: '스트링 대칭면 (z=0)',
+        matLabels: ['알루미늄', 'CNC POM', 'CNC PC외림', '304 스테인리스', '티타늄 액슬', '강축/베어링'],
+        heatLow: '낮음',
+        heatHighIp: '높음 · 극관성 기여 (r³·ρ)',
+        heatHighIz: '높음 · 축방향 페널티 (r·z²·ρ)',
+        abLabels: ['극관성모멘트 Ip', '안정비 Ip/Id', '예상 슬립시간', '세차 드리프트(낮을수록 안정)'],
+        bVsA: 'A 대비 B:',
+        curveHeading: '슬립 감쇠 응답 곡선 (RK4 솔버)',
+        curveSubtitle: '마우스를 올려 시점별 RPM과 각운동량을 확인하세요',
+        metricRpm: '회전수 ω(t)',
+        metricAngmom: '각운동량 L(t)',
+        radarHeading: '6축 로터 동역학 종합 레이더',
+        radarSub: '아래 배지를 클릭해 비교할 구조를 표시/숨김',
+        radarAxes: ['슬립 지속력', '기울기 저항', '자전 안정비', '밸런스/방진', '강성/내구성', '기민한 조작'],
+        matrixHeading: '7종 요요 구조 로터 동역학 수치 비교표',
+        matrixSub: '모든 관성·회전반경·RPM·슬립시간은 실시간 적분 결과입니다. 행을 클릭하면 좌측 A로 불러옵니다',
+        modeBadgeIdeal: '현재: 이상 밸런스 조건 (편심 0 이론 상한)',
+        modeBadgeReal: (pct) => `현재: 실전 미세진동 (${pct}% 강도)`,
+        tableHeaders: {
+          type: '구조 유형', ratio: '바디/림 밀도비', mass: '무게 (g)', ringFrac: '림 비중',
+          ip: '극관성 I<sub>p</sub><br/><span class="font-normal">(g·cm²)</span>',
+          id: '적도관성 I<sub>d</sub><br/><span class="font-normal">(g·cm²)</span>',
+          stab: '안정비<br/>I<sub>p</sub>/I<sub>d</sub>',
+          rgzg: 'R<sub>g</sub> / Z<sub>g</sub><br/><span class="font-normal">(임계 1.414)</span>',
+          rpm: '초기 RPM',
+          l0: '초기 L<sub>0</sub><br/><span class="font-normal">(mN·m·s)</span>',
+          sleep: '예상 슬립<br/>(초)',
+          prec: '세차 드리프트',
+          eval: '밸런스 및 강성 평가'
+        },
+        massCapTitle: '저밀도 및 소형 체적 한계로 목표 무게에 도달할 수 없습니다',
+        homogeneous: '1.00 : 1 (균질)',
+        secUnit: ' s',
+        bodyMetals: {
+          al6061: { name: '6061 알루미늄', opt: '6061 알루미늄 (2.70 g/cm³ · 표준 두께)' },
+          al7075: { name: '7075 알루미늄', opt: '7075 알루미늄 (2.75 g/cm³ · 경기 표준)' },
+          al7068: { name: '7068 알루미늄', opt: '7068 알루미늄 (2.85 g/cm³ · 박육 -12%)' },
+          mg:     { name: '마그네슘', opt: '마그네슘 합금 (1.78 g/cm³ · 초경량)' }
+        },
+        ringMetals: {
+          ss:       { name: '304 스테인리스', short: 'SUS', opt: '304 스테인리스 (7.93 g/cm³)' },
+          brass:    { name: '황동', short: '황동', opt: '황동 림 (8.50 g/cm³)' },
+          ti:       { name: '티타늄', short: 'Ti', opt: '티타늄 림 (4.43 g/cm³)' },
+          tungsten: { name: '텅스텐', short: 'W', opt: '소결 텅스텐 (18.0 g/cm³)' }
+        },
+        bearings: {
+          ceramic:     { label: '건식 10볼 세라믹', opt: '건식 10볼 세라믹 오목형 (초저마찰)' },
+          steel_clean: { label: '미량유 10볼 스틸', opt: '미량유 10볼 정밀 스틸 (경기 표준)' },
+          steel_lubed: { label: '일반 윤활 평베어링', opt: '일반 윤활 플랫 베어링 (고점성)' }
+        },
+        models: {
+          mono_metal:    { name: '모노메탈', short: '모노메탈', sub: '일체형 CNC 알루미늄', note: '최상: 이종 경계면 없음, 충격·밸런스 내구성 최고' },
+          cnc_plastic:   { name: 'CNC 플라스틱', short: 'CNC POM', sub: 'CNC POM + 금속 허브', note: '양호: 두꺼운 일체형 플라스틱, 중앙 허브만 접합면 존재' },
+          metal_inner:   { name: '메탈 이너림', short: '메탈 이너', sub: '박육 알루미늄 + 내장 SUS림', note: '우수: 알루미늄 셸이 림을 보호, 안정성과 내구성 겸비' },
+          metal_outer:   { name: '메탈 아우터림', short: '메탈 아우터', sub: '초박 알루미늄 + 외곽 SUS림', note: '보통: 외곽 충격 노출 및 큰(Ip-Id)로 진동 민감도 상승' },
+          plastic_inner: { name: '플라 이너림', short: 'POM 이너', sub: 'CNC POM + 내장 SUS림', note: '주의: 림 이탈은 방지하나 열팽창차와 저강성으로 미세진동' },
+          plastic_outer: { name: '플라 아우터림', short: 'POM 아우터', sub: 'CNC POM + 외곽 SUS림', note: '민감: 연질 POM 외곽에 중량 림 배치, 충격 시 떨림 취약' },
+          tri_material:  { name: '트라이 머티리얼', short: '3소재 구조', sub: 'Al코어+SUS내림+PC외림+Ti축', note: '최상: 강성 Al이 내장 SUS 지지, PC외림 충격흡수 및 초광폭 안정' }
+        },
+        sch: {
+          modeIdeal: '이상 밸런스',
+          modeReal: '실전 미세진동',
+          boxTitle: '연지지 → 천연 초임계',
+          boxL1: (w) => `임계 속도 ωcr = √(g / Ls) ≈ ${w} rad/s`,
+          boxL2: (rcr, r0, sr) => `≈ ${rcr} RPM ≪ 운전 ${r0} RPM (${sr}×)`,
+          boxL3: '⇒ 자동 중심 정렬, 정불평형 e 미발현',
+          boxL4: '주: 우불평형 (Ip − Id)αω² 는 흔들림·줄마찰 유발',
+          stringLbl: (ls) => `줄 = 연지지 (Ls = ${ls} m)`,
+          spinLbl: (rpm) => `자전 ω = ${rpm} RPM`,
+          gyroTitle: '자이로 각운동량',
+          gyroSub: (l) => `L = Ip·ω = ${l} mN·m·s`,
+          idTitle: '적도 관성 Id',
+          idSub: (r, ok) => `조건 Ip > Id (현재 ${r} ${ok ? '✓' : '⚠ 불안정'})`,
+          windTitle: '공기저항 ∝ ω² R⁵',
+          windSub: (r, s, p) => `R=${r} mm (기준 대비 ${s}${p}%)`,
+          imbTitle: '불평형 e / 우불평형 α',
+          imbSub1: (bl) => `작을수록 떨림·감쇠 감소 (내진: ${bl})`,
+          imbSub2: (cp) => `우불평형 증폭계수 (Ip − Id)/Ip = ${cp}%`,
+          balBest: '최상', balGood: '양호/중', balSens: '민감',
+          bearingTitle: '볼 베어링: 자전을 분리하고 마찰 토크 전달',
+          bearingSub: (b, t, p) => `현재: ${b} · 예상 ${t} s · 세차 ${p}°/s`,
+          wTriTitle: '3소재 분리 설계 (Al + SUS + PC)',
+          wTri1: (rf, zg) => `내림 ${rf}% 로 Zg=${zg}mm 축소 · Ti축`,
+          wTri2: 'PC 외림 (ρ=1.20) 광폭·충격흡수, 최고 Ip/Id',
+          wOutPTitle: '외곽 중량 림 (SUS + POM)',
+          wOutMTitle: '외곽 웨이트 림 (바이메탈)',
+          wOut1: (rf, rg) => `최대 반경 R 집중 · ${rf}% · Rg=${rg}mm`,
+          wOut2P: '고밀도비로 이론 Ip 최고, 단 연질 외곽 충격 주의',
+          wOut2M: '각운동량 상승, 단 큰 |z| 로 Ip/Id 소폭 감소',
+          wInPTitle: '내장 중량 림 + POM 외피',
+          wInMTitle: '내장 웨이트 림 (Al 보호)',
+          wIn1: (rf, zg) => `축 안쪽 배치로 Zg=${zg}mm · ${rf}%`,
+          wIn2P: '높은 Ip/Id & 보호, 단 열팽창차 잔존',
+          wIn2M: '높은 안정비 Ip/Id, 알루미늄 외곽 충격 보호',
+          wPomTitle: '일체형 후육 CNC POM 외곽',
+          wPom1: (rg) => `무림 (ρ=1.41) · 내측 분포 · Rg=${rg}mm`,
+          wPom2: '중앙 금속 허브, 슬립은 짧으나 경쾌한 조작감',
+          wMonoTitle: '일체형 CNC 알루미늄 외곽',
+          wMono1: (rg, zg) => `균질 일체형 · Rg=${rg}mm · Zg=${zg}mm`,
+          wMono2: '림 풀림·열팽창차 제로, 밸런스·내구성 최상'
+        },
+        insights: [
+          ['1. 왜 “POM 아우터림”이 이론 I<sub>p</sub> 1위인가?', '304 스테인리스 대비 POM 밀도비는 <span class="text-[var(--foreground)] font-semibold">5.62 : 1</span> (알루미늄 <span class="text-[var(--foreground)] font-semibold">2.88 : 1</span>). 가벼운 바디 덕분에 질량의 절반 이상을 최대 반경 R에 집중시켜 r² 가중 I<sub>p</sub> 를 극대화합니다.'],
+          ['2. 왜 “이너림”이 안정비 I<sub>p</sub>/I<sub>d</sub> 에 유리한가?', '적도 관성 I<sub>d</sub> = ½I<sub>p</sub> + ∫z²dm. 아우터림은 큰 |z| 값이 ∫z²dm 을 높이지만, 이너림은 질량을 축 안쪽으로 모아 Z<sub>g</sub> 를 낮추고 림을 충격으로부터 보호합니다.'],
+          ['3. 이상과 실전의 차이: 연성 바디와 열팽창차', '“실전 미세진동” 전환 시 확인 가능: POM 탄성계수는 알루미늄의 1/23 수준, 열팽창률은 강철의 6배 이상입니다. 고RPM·충격 시 미세 편심과 떨림이 이론 슬립을 빠르게 잠식합니다.'],
+          ['4. 3소재 분리 설계: Al 코어 + SUS 내림 + PC 외림', '고강성 알루미늄이 내장 스테인리스 림을 단단히 고정하고, 밀도 <span class="text-[var(--foreground)] font-semibold">1.20</span> CNC PC 외림이 폭과 충격흡수를 담당합니다. Ti 액슬과 함께 <span class="text-[var(--foreground)] font-semibold">최고 I<sub>p</sub>/I<sub>d</sub></span> 를 달성합니다.']
+        ]
+      }
+    };
+
+    function getSavedLang() {
+      try {
+        const s = localStorage.getItem('yoyo-lang');
+        if (s && I18N[s]) return s;
+      } catch (e) {}
+      return 'zh';
+    }
+
+    let currentLang = getSavedLang();
+    const T = () => I18N[currentLang];
+    const getFontStack = () => FONT_STACKS[currentLang] || FONT_STACKS.zh;
+
+    // Text measurement helper for auto-sized SVG pills & callout boxes
+    const _measureCanvas = document.createElement('canvas');
+    const _measureCtx = _measureCanvas.getContext('2d');
+    function measureSvgText(text, fontSize, fontWeight = 500) {
+      _measureCtx.font = `${fontWeight} ${fontSize}px ${getFontStack()}`;
+      return _measureCtx.measureText(text).width;
+    }
+
+    // Wrap text cleanly to stay inside maxWidth (works for both CJK and Latin)
+    function wrapTextForSvg(text, maxWidth, fontSize, fontWeight = 400) {
+      if (measureSvgText(text, fontSize, fontWeight) <= maxWidth) return [text];
+      const isLatinLike = currentLang === 'en';
+      const tokens = isLatinLike ? text.split(' ') : Array.from(text);
+      const joiner = isLatinLike ? ' ' : '';
+      const out = [];
+      let line = '';
+      for (const tok of tokens) {
+        const next = line ? line + joiner + tok : tok;
+        if (measureSvgText(next, fontSize, fontWeight) <= maxWidth) {
+          line = next;
+        } else {
+          if (line) out.push(line);
+          line = tok;
+        }
+      }
+      if (line) out.push(line);
+      return out;
+    }
+
+    function escSvg(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    // =========================================================================
     // 1. MATERIAL CONSTANTS & 7 YOYO ARCHITECTURE DEFINITIONS
     // =========================================================================
     const MATERIALS = {
-      AL:   { name: '7075/6061 铝合金', rho: 2.75, E: 71.0,  cte: 23.0 }, // g/cm3, GPa, 1e-6/C
-      POM:  { name: 'CNC POM 赛钢',     rho: 1.41, E: 3.1,   cte: 110.0 },
-      PC:   { name: 'CNC PC 外环',      rho: 1.20, E: 2.4,   cte: 68.0 },
-      SS:   { name: '304 不锈钢环',     rho: 7.93, E: 193.0, cte: 17.0 },
-      TI:   { name: 'CNC 钛合金中轴',   rho: 4.43, E: 114.0, cte: 8.6 },
-      CORE: { name: '中轴/轴承/回收贴', rho: 5.20, E: 180.0, cte: 15.0 }
+      AL:   { rho: 2.75, E: 71.0,  cte: 23.0 },
+      POM:  { rho: 1.41, E: 3.1,   cte: 110.0 },
+      PC:   { rho: 1.20, E: 2.4,   cte: 68.0 },
+      SS:   { rho: 7.93, E: 193.0, cte: 17.0 },
+      TI:   { rho: 4.43, E: 114.0, cte: 8.6 },
+      CORE: { rho: 5.20, E: 180.0, cte: 15.0 }
     };
 
     const YOYO_TYPES = [
-      {
-        id: 'mono_metal',
-        name: '单金属球',
-        shortName: '单金属',
-        subtitle: '整体 CNC 铝合金',
-        bodyMat: 'AL',
-        ringType: 'none', // none | inner | outer
-        chartVar: '--chart-1',
-        fallbackColor: '#3b82f6',
-        // Structural & engineering properties (0..100 base scores)
-        balanceRobust: 96,
-        stiffnessDurability: 94,
-        agilityBase: 86,
-        vibeLossFactor: 0.04,   // extra friction multiplier under real-world micro-disturbance
-        aeroFactor: 0.96,       // smooth single-piece surface
-        balanceNote: '极佳：一体成型无异质界面，抗摔无环移位风险'
-      },
-      {
-        id: 'cnc_plastic',
-        name: '数控胶球',
-        shortName: '数控胶球',
-        subtitle: 'CNC POM + 金属轴套',
-        bodyMat: 'POM',
-        ringType: 'none',
-        chartVar: '--chart-2',
-        fallbackColor: '#10b981',
-        balanceRobust: 78,
-        stiffnessDurability: 76,
-        agilityBase: 94,
-        vibeLossFactor: 0.14,
-        aeroFactor: 1.00,
-        balanceNote: '良好：一体厚壁塑料，仅中心金属轴座存在装配界'
-      },
-      {
-        id: 'metal_inner',
-        name: '金属内镶环球',
-        shortName: '金属内环',
-        subtitle: '薄壁铝身 + 内嵌不锈钢环',
-        bodyMat: 'AL',
-        ringType: 'inner',
-        chartVar: '--chart-3',
-        fallbackColor: '#8b5cf6',
-        balanceRobust: 90,
-        stiffnessDurability: 89,
-        agilityBase: 81,
-        vibeLossFactor: 0.055,
-        aeroFactor: 0.96,       // outer contour continuous aluminum
-        balanceNote: '优秀：铝壳包覆保护配重环，跌落不易失衡、稳顺兼具'
-      },
-      {
-        id: 'metal_outer',
-        name: '金属外镶环球',
-        shortName: '金属外环',
-        subtitle: '超薄铝身 + 外缘不锈钢环',
-        bodyMat: 'AL',
-        ringType: 'outer',
-        chartVar: '--chart-4',
-        fallbackColor: '#f59e0b',
-        balanceRobust: 72,
-        stiffnessDurability: 74,
-        agilityBase: 72,
-        vibeLossFactor: 0.19,
-        aeroFactor: 1.04,       // outer rim seam step slightly raises high-R windage
-        balanceNote: '中等：外环承受冲击且高(Ip-Id)放大偶不平衡敏感度'
-      },
-      {
-        id: 'plastic_inner',
-        name: '数控胶球内镶环球',
-        shortName: '胶球内环',
-        subtitle: 'CNC POM + 内嵌重不锈钢环',
-        bodyMat: 'POM',
-        ringType: 'inner',
-        chartVar: '--chart-5',
-        fallbackColor: '#ec4899',
-        balanceRobust: 68,
-        stiffnessDurability: 69,
-        agilityBase: 78,
-        vibeLossFactor: 0.22,
-        aeroFactor: 0.99,
-        balanceNote: '中偏下：塑料保护内环防脱，但热胀冷缩与低模量易致微抖'
-      },
-      {
-        id: 'plastic_outer',
-        name: '数控胶球外镶环球',
-        shortName: '胶球外环',
-        subtitle: 'CNC POM + 外缘重不锈钢环',
-        bodyMat: 'POM',
-        ringType: 'outer',
-        chartVar: '--chart-6',
-        fallbackColor: '#ef4444',
-        balanceRobust: 50,
-        stiffnessDurability: 52,
-        agilityBase: 70,
-        vibeLossFactor: 0.36,
-        aeroFactor: 1.05,
-        balanceNote: '敏感：重环悬臂于柔性低模量外缘，热失配与磕碰极易起抖'
-      },
-      {
-        id: 'tri_material',
-        name: '三物料球',
-        shortName: '三物料',
-        subtitle: '铝主体 + 钢内环 + PC外环 + 钛轴',
-        bodyMat: 'AL',
-        ringType: 'tri',
-        chartVar: '--link',
-        fallbackColor: '#06b6d4',
-        balanceRobust: 88,
-        stiffnessDurability: 92,
-        agilityBase: 84,
-        vibeLossFactor: 0.052,
-        aeroFactor: 0.94,       // smooth CNC PC outer contour reduces edge windage
-        balanceNote: '极佳：铝核刚性托钢内环+外层PC吸能防磕，超宽稳健且耐造'
-      }
+      { id: 'mono_metal',    bodyMat: 'AL',  ringType: 'none',  chartVar: '--chart-1', fallbackColor: '#64748b', balanceRobust: 96, stiffnessDurability: 94, agilityBase: 86, vibeLossFactor: 0.04,  aeroFactor: 0.96 },
+      { id: 'cnc_plastic',   bodyMat: 'POM', ringType: 'none',  chartVar: '--chart-2', fallbackColor: '#9333ea', balanceRobust: 78, stiffnessDurability: 76, agilityBase: 94, vibeLossFactor: 0.14,  aeroFactor: 1.00 },
+      { id: 'metal_inner',   bodyMat: 'AL',  ringType: 'inner', chartVar: '--chart-3', fallbackColor: '#2563eb', balanceRobust: 90, stiffnessDurability: 89, agilityBase: 81, vibeLossFactor: 0.055, aeroFactor: 0.96 },
+      { id: 'metal_outer',   bodyMat: 'AL',  ringType: 'outer', chartVar: '--chart-4', fallbackColor: '#d97706', balanceRobust: 72, stiffnessDurability: 74, agilityBase: 72, vibeLossFactor: 0.19,  aeroFactor: 1.04 },
+      { id: 'plastic_inner', bodyMat: 'POM', ringType: 'inner', chartVar: '--chart-5', fallbackColor: '#db2777', balanceRobust: 68, stiffnessDurability: 69, agilityBase: 78, vibeLossFactor: 0.22,  aeroFactor: 0.99 },
+      { id: 'plastic_outer', bodyMat: 'POM', ringType: 'outer', chartVar: '--chart-6', fallbackColor: '#dc2626', balanceRobust: 50, stiffnessDurability: 52, agilityBase: 70, vibeLossFactor: 0.36,  aeroFactor: 1.05 },
+      { id: 'tri_material',  bodyMat: 'AL',  ringType: 'tri',   chartVar: '--link',    fallbackColor: '#0891b2', balanceRobust: 88, stiffnessDurability: 92, agilityBase: 84, vibeLossFactor: 0.052, aeroFactor: 0.94 }
     ];
 
     const BODY_METAL_PRESETS = {
-      al6061: { name: '6061 铝', rho: 2.70, wallFactor: 1.06 },
-      al7075: { name: '7075 铝', rho: 2.75, wallFactor: 1.00 },
-      al7068: { name: '7068 铝', rho: 2.85, wallFactor: 0.88 },
-      mg:     { name: '镁合金',  rho: 1.78, wallFactor: 1.05 }
+      al6061: { rho: 2.70, wallFactor: 1.06 },
+      al7075: { rho: 2.75, wallFactor: 1.00 },
+      al7068: { rho: 2.85, wallFactor: 0.88 },
+      mg:     { rho: 1.78, wallFactor: 1.05 }
     };
 
     const RING_METAL_PRESETS = {
-      ss:       { name: '304不锈钢', short: '钢环', rho: 7.93 },
-      brass:    { name: '黄铜环',    short: '铜环', rho: 8.50 },
-      ti:       { name: '钛合金环',  short: '钛环', rho: 4.43 },
-      tungsten: { name: '烧结钨合金',short: '钨环', rho: 18.0 }
+      ss:       { rho: 7.93 },
+      brass:    { rho: 8.50 },
+      ti:       { rho: 4.43 },
+      tungsten: { rho: 18.0 }
     };
 
     const BEARING_PRESETS = {
-      ceramic:     { label: '干转陶瓷自定心', M0: 1.75e-5, c1: 2.0e-8, aeroScale: 1.00 },
-      steel_clean: { label: '微油精密钢轴承', M0: 2.65e-5, c1: 4.4e-8, aeroScale: 1.00 },
-      steel_lubed: { label: '常规润滑平轴承', M0: 4.50e-5, c1: 9.8e-8, aeroScale: 1.04 }
+      ceramic:     { M0: 1.75e-5, c1: 2.0e-8, aeroScale: 1.00 },
+      steel_clean: { M0: 2.65e-5, c1: 4.4e-8, aeroScale: 1.00 },
+      steel_lubed: { M0: 4.50e-5, c1: 9.8e-8, aeroScale: 1.04 }
     };
 
     // =========================================================================
     // 2. APPLICATION STATE
     // =========================================================================
     const state = {
-      D: 56.0,          // outer diameter mm (44..66)
-      W: 45.0,          // total width mm (34..60)
-      M_target: 65.0,   // target total mass g (52..78)
-      Ek: 14.0,         // initial rotational kinetic energy J (4..30)
-      Ls: 1.10,         // string length m (0.8..1.4)
-      gap: 4.5,         // string gap width mm (3.6..5.4)
-      shapeExp: 1.18,   // butterfly catch slope exponent (0.70=V .. 1.85=deep H)
+      D: 56.0,
+      W: 45.0,
+      M_target: 65.0,
+      Ek: 14.0,
+      Ls: 1.10,
+      gap: 4.5,
+      shapeExp: 1.18,
       bodyMetal: 'al7075',
       ringMetal: 'ss',
-      airDensity: 1.20, // kg/m3 (0.05 near-vacuum .. 1.50)
-      disturbTorque: 0.50, // mN·m external tilt test torque
-      vibeScale: 1.00,  // real-world disturbance severity multiplier
+      airDensity: 1.20,
+      disturbTorque: 0.50,
+      vibeScale: 1.00,
       bearing: 'steel_clean',
-      realMode: false,  // false = ideal balanced, true = real-world micro-vibe/wear
+      realMode: false,
       schematicModel: 'tri_material',
       modelA: 'metal_inner',
       modelB: 'tri_material',
-      layer: 'material', // material | ip | iz
-      curveMetric: 'rpm', // rpm | angmom
+      layer: 'material',
+      curveMetric: 'rpm',
       radarEnabled: new Set(YOYO_TYPES.map(t => t.id)),
       hoverTime: null,
       results: {}
@@ -1002,32 +1524,27 @@
       });
     }
 
+
     // =========================================================================
     // 5. THEME-AWARE COLOR HELPER
     // =========================================================================
     function getThemeColors() {
       const style = getComputedStyle(document.documentElement);
-      const readVar = (name, fb) => {
-        const v = style.getPropertyValue(name).trim();
-        return v || fb;
-      };
+      const readVar = (name, fb) => style.getPropertyValue(name).trim() || fb;
       const isLight = document.documentElement.classList.contains('light');
       const series = {};
-      YOYO_TYPES.forEach(t => {
-        series[t.id] = readVar(t.chartVar, t.fallbackColor);
-      });
+      YOYO_TYPES.forEach(t => { series[t.id] = readVar(t.chartVar, t.fallbackColor); });
       return {
         isLight,
-        fg: readVar('--foreground', isLight ? '#111827' : '#f3f4f6'),
-        muted: readVar('--muted-foreground', isLight ? '#4b5563' : '#9ca3af'),
-        border: readVar('--border', isLight ? '#e5e7eb' : '#374151'),
-        bg: readVar('--background', isLight ? '#ffffff' : '#0f172a'),
-        card: readVar('--card', isLight ? '#f9fafb' : '#1e293b'),
-        primary: readVar('--primary', '#3b82f6'),
-        success: readVar('--success', '#10b981'),
-        warning: readVar('--warning', '#f59e0b'),
-        error: readVar('--error', '#ef4444'),
-        // Material palette calibrated for crisp contrast in both themes
+        fg: readVar('--foreground', isLight ? '#0f172a' : '#f1f5f9'),
+        muted: readVar('--muted-foreground', isLight ? '#5b6b82' : '#94a3b8'),
+        border: readVar('--border', isLight ? '#e2e8f0' : '#2a3a57'),
+        bg: readVar('--background', isLight ? '#f4f7fb' : '#0b1120'),
+        card: readVar('--card', isLight ? '#ffffff' : '#131c31'),
+        primary: readVar('--primary', isLight ? '#2563eb' : '#3b82f6'),
+        success: readVar('--success', isLight ? '#059669' : '#34d399'),
+        warning: readVar('--warning', isLight ? '#d97706' : '#fbbf24'),
+        error: readVar('--error', isLight ? '#dc2626' : '#f87171'),
         matAl:   isLight ? '#7c93b0' : '#64748b',
         matPom:  isLight ? '#4db89c' : '#2dd4bf',
         matPC:   isLight ? '#cbd5e1' : '#e2e8f0',
@@ -1039,7 +1556,6 @@
     }
 
     function heatColor(t, isLight) {
-      // Perceptually crisp blue -> cyan -> amber -> red ramp
       const c = Math.max(0, Math.min(1, t));
       let r, g, b;
       if (c < 0.33) {
@@ -1062,7 +1578,7 @@
     }
 
     // =========================================================================
-    // 6. CANVAS RENDERERS (DPI-AWARE)
+    // 6. CANVAS & SVG RENDERERS (DPI-AWARE, AUTO-FIT, 4-LANGUAGE)
     // =========================================================================
     function prepCanvas(canvas) {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1078,7 +1594,7 @@
       return { ctx, w, h };
     }
 
-    // --- 0. ROTOR DYNAMICS PHYSICAL SCHEMATIC DIAGRAM (SVG) ---
+    // --- 0. ROTOR DYNAMICS PHYSICAL SCHEMATIC (SVG, AUTO-FIT BOXES) ---
     function drawSchematic() {
       const svg = document.getElementById('schematicSvg');
       const pillsEl = document.getElementById('schematicPills');
@@ -1088,15 +1604,19 @@
       if (!res) return;
       const { type, geom, dyn } = res;
       const C = getThemeColors();
+      const t = T();
+      const scText = t.sch;
+      const mText = t.models[type.id];
 
-      // Render 6-model quick pills
-      pillsEl.innerHTML = YOYO_TYPES.map(t => {
-        const active = t.id === state.schematicModel;
-        const dot = C.series[t.id];
+      svg.setAttribute('aria-label', t.schematicHeading);
+
+      pillsEl.innerHTML = YOYO_TYPES.map(item => {
+        const active = item.id === state.schematicModel;
+        const dot = C.series[item.id];
         return `
-          <button data-sch="${t.id}" class="inline-flex items-center gap-1 px-2 py-1 rounded-md border text-xs transition-colors ${active ? 'border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">
+          <button data-sch="${item.id}" class="inline-flex items-center gap-1 px-2 py-1 rounded-md border text-xs transition-colors ${active ? 'border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">
             <span class="w-1.5 h-1.5 rounded-full" style="background:${active ? 'currentColor' : dot}"></span>
-            ${t.shortName}
+            ${t.models[item.id].short}
           </button>
         `;
       }).join('');
@@ -1107,12 +1627,12 @@
         });
       });
 
-      // Physical calculations for Soft-Support Supercritical Rotor
+      // Supercritical physics
       const g = 9.81;
       const Ls = state.Ls;
-      const wCr = Math.sqrt(g / Ls);                     // rad/s
-      const rpmCr = (wCr * 60) / (2 * Math.PI);          // RPM
-      const superRatio = dyn.rpm0 / rpmCr;               // supercritical speed ratio
+      const wCr = Math.sqrt(g / Ls);
+      const rpmCr = (wCr * 60) / (2 * Math.PI);
+      const superRatio = dyn.rpm0 / rpmCr;
       const R = state.D * 0.5;
       const Zmax = state.W * 0.5;
       const windageRel = Math.pow(R / 28.0, 5) * (state.airDensity / 1.20) * type.aeroFactor;
@@ -1120,10 +1640,10 @@
       const stableOk = geom.ratio > 1.0;
       const couplePct = Math.max(0, (geom.Ip - geom.Id) / geom.Ip) * 100;
 
-      // Theme-aware soft engineering palette (mirrors reference diagram clarity in both light & dark)
+      // Palette
       const isLight = C.isLight;
       const isPlastic = type.bodyMat === 'POM';
-      const bodyFill   = isPlastic ? (isLight ? '#ccfbf1' : 'rgba(45, 212, 191, 0.22)') : (isLight ? '#dbeafe' : 'rgba(59, 130, 246, 0.22)');
+      const bodyFill   = isPlastic ? (isLight ? '#ccfbf1' : 'rgba(45, 212, 191, 0.20)') : (isLight ? '#dbeafe' : 'rgba(59, 130, 246, 0.22)');
       const bodyStroke = isPlastic ? (isLight ? '#0d9488' : '#2dd4bf') : (isLight ? '#3b82f6' : '#60a5fa');
       const ringFill   = isLight ? '#fbbf24' : '#d97706';
       const ringStroke = isLight ? '#b45309' : '#fcd34d';
@@ -1131,74 +1651,59 @@
       const monoRimStroke = isLight ? '#2563eb' : '#93c5fd';
       const pomRimFill    = isLight ? '#5eead4' : '#0f766e';
       const pomRimStroke  = isLight ? '#0f766e' : '#5eead4';
-      const bearingFill   = isLight ? '#efeee9' : '#334155';
+      const bearingFill   = isLight ? '#edece6' : '#334155';
       const bearingStroke = isLight ? '#78716c' : '#94a3b8';
-      const stringStroke  = isLight ? '#374151' : '#cbd5e1';
+      const stringStroke  = isLight ? '#334155' : '#cbd5e1';
       const spinBlue      = isLight ? '#1d4ed8' : '#60a5fa';
-      const boxFill       = isLight ? '#e8f3fe' : 'rgba(30, 58, 138, 0.32)';
+      const boxFill       = isLight ? '#edf5ff' : 'rgba(30, 58, 138, 0.34)';
       const boxStroke     = isLight ? '#93c5fd' : '#3b82f6';
-      const boxTitleCol   = isLight ? '#1e3a8a' : '#bfdbfe';
+      const boxTitleCol   = isLight ? '#1e3a8a' : '#dbeafe';
       const boxTextCol    = isLight ? '#1d4ed8' : '#93c5fd';
-      const guideStroke   = isLight ? '#9ca3af' : '#64748b';
-      const titleCol      = C.fg;
-      const subCol        = C.muted;
-      const errCol        = C.error;
-      const okCol         = C.success;
+      const guideStroke   = isLight ? '#94a3b8' : '#64748b';
+      const badgeFill     = isLight ? '#ffffff' : 'rgba(19, 28, 49, 0.92)';
 
-      // Geometry projection: adaptive scale so extreme D=66 / W=60 stays cleanly inside SVG canvas
-      const cx = 365;
-      const cy = 228;
-      const px = Math.min(2.65, 162 / Math.max(state.D, 48), 144 / Math.max(state.W, 42));
+      // Clean spacious geometry inside viewBox 0 0 1120 444
+      const cx = 445;
+      const cy = 256;
+      const px = Math.min(2.65, 172 / Math.max(state.D, 48), 152 / Math.max(state.W, 42));
       const halfH = R * px;
       const halfW = Zmax * px;
       const gapPx = (state.gap * 0.5) * px;
 
-      // Helper to build left (-1) or right (+1) butterfly body SVG path matching getInnerCatchZ
       function buildButterflyPath(side, outerZLimitPx) {
-        const ptsTop = [];
-        const ptsBot = [];
+        const ptsTop = [], ptsBot = [];
         const steps = 16;
         for (let i = 0; i <= steps; i++) {
           const rMm = 6.2 + (R - 6.2) * (i / steps);
           const zInMm = getInnerCatchZ(rMm, R, Zmax);
           const x = cx + side * Math.min(zInMm * px, outerZLimitPx);
-          const yT = cy - rMm * px;
-          const yB = cy + rMm * px;
-          ptsTop.push([x, yT]);
-          ptsBot.push([x, yB]);
+          ptsTop.push([x, cy - rMm * px]);
+          ptsBot.push([x, cy + rMm * px]);
         }
         const xOuter = cx + side * outerZLimitPx;
         const dParts = [`M ${ptsTop[0][0].toFixed(1)} ${ptsTop[0][1].toFixed(1)}`];
         ptsTop.forEach(p => dParts.push(`L ${p[0].toFixed(1)} ${p[1].toFixed(1)}`));
         dParts.push(`L ${xOuter.toFixed(1)} ${(cy - halfH + 3).toFixed(1)}`);
         dParts.push(`L ${xOuter.toFixed(1)} ${(cy + halfH - 3).toFixed(1)}`);
-        for (let i = ptsBot.length - 1; i >= 0; i--) {
-          dParts.push(`L ${ptsBot[i][0].toFixed(1)} ${ptsBot[i][1].toFixed(1)}`);
-        }
+        for (let i = ptsBot.length - 1; i >= 0; i--) dParts.push(`L ${ptsBot[i][0].toFixed(1)} ${ptsBot[i][1].toFixed(1)}`);
         dParts.push('Z');
         return dParts.join(' ');
       }
 
-      // Compute exact rim / ring visual dimensions synced with solved geom.scale
       const sc = geom.scale || 1.0;
       let yoyoShapes = '';
       let rightWeightAnchor = { x: cx + halfW, y: cy - halfH + 14 };
       let imbalancePos = { x: cx + halfW - 6, y: cy + halfH * 0.52 };
-      let weightTitle = '';
-      let weightSub1 = '';
-      let weightSub2 = '';
-
-      const subTight = (txt) => `<tspan baseline-shift="sub" font-size="11.5">${txt}</tspan>`;
+      let weightTitle = '', weightSub1 = '', weightSub2 = '';
 
       if (type.ringType === 'tri') {
-        // Tri-material schematic: Blue CNC Aluminum core + Amber inner SS ring + Frosted-white CNC PC outer ring + Ti axle
-        const pcOuterW = 7.2;
+        const pcOuterW = 7.4;
         const ringW = Math.max(8, Math.min(16, 5.2 * Math.pow(sc, 0.52) * 1.55));
         const ringInsetY = 2.0 * px;
         const ringH = (halfH - ringInsetY) * 2;
         const ringRightX = cx + halfW - pcOuterW - ringW + 1;
         const ringLeftX = cx - halfW + pcOuterW - 1;
-        const pcFill = isLight ? '#f1f5f9' : 'rgba(226, 232, 240, 0.82)';
+        const pcFill = isLight ? '#f1f5f9' : 'rgba(226, 232, 240, 0.85)';
         const pcStroke = isLight ? '#0891b2' : '#22d3ee';
         yoyoShapes += `
           <path d="${buildButterflyPath(-1, halfW - pcOuterW + 1)}" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="1.4" />
@@ -1210,9 +1715,9 @@
         `;
         rightWeightAnchor = { x: ringRightX + ringW * 0.7, y: cy - halfH + ringInsetY + 10 };
         imbalancePos = { x: ringRightX + ringW * 0.5, y: cy + halfH * 0.48 };
-        weightTitle = '三物料解耦（铝核 + 钢内环 + PC外环）';
-        weightSub1 = `钢内环占 ${(geom.ringFrac * 100).toFixed(1)}% 压低 Z${subTight('g')}=${geom.Zg.toFixed(1)}mm · 钛轴减中心死重`;
-        weightSub2 = `外层 PC (ρ=1.20) 撑宽+吸能防移环，I${subTight('p')}/I${subTight('d')} 全场顶尖`;
+        weightTitle = scText.wTriTitle;
+        weightSub1 = scText.wTri1((geom.ringFrac * 100).toFixed(1), geom.Zg.toFixed(1));
+        weightSub2 = scText.wTri2;
       } else if (type.ringType === 'outer') {
         const ringW = Math.max(9, Math.min(20, (isPlastic ? 7.6 : 6.0) * Math.pow(sc, 0.52) * (px / 2.65) * 1.45));
         const bodyOuter = halfW - ringW + 2;
@@ -1224,11 +1729,10 @@
         `;
         rightWeightAnchor = { x: cx + halfW - 1, y: cy - halfH + 16 };
         imbalancePos = { x: cx + halfW - ringW * 0.5, y: cy + halfH * 0.54 };
-        weightTitle = isPlastic ? '外环重配重（304 钢 + POM 轻骨）' : '外环配重（304 不锈钢）';
-        weightSub1 = `质量推向最大半径 R · 环占比 ${(geom.ringFrac * 100).toFixed(1)}% · R${subTight('g')} = ${geom.Rg.toFixed(1)} mm`;
-        weightSub2 = isPlastic ? `密度比 5.62:1 冲刺最高 I${subTight('p')}，但柔性外缘怕摔/热失配` : `密度比 2.88:1 拉高角动量，但大 |z| 略压低 I${subTight('p')}/I${subTight('d')}`;
+        weightTitle = isPlastic ? scText.wOutPTitle : scText.wOutMTitle;
+        weightSub1 = scText.wOut1((geom.ringFrac * 100).toFixed(1), geom.Rg.toFixed(1));
+        weightSub2 = isPlastic ? scText.wOut2P : scText.wOut2M;
       } else if (type.ringType === 'inner') {
-        // Outer protective shell wraps full perimeter; SS ring sits axially inward & slightly smaller R
         const shellW = isPlastic ? 7.5 : 5.5;
         const ringW = Math.max(8, Math.min(18, (isPlastic ? 6.6 : 5.0) * Math.pow(sc, 0.52) * 1.55));
         const ringInsetY = (isPlastic ? 2.1 : 1.5) * px;
@@ -1245,11 +1749,10 @@
         `;
         rightWeightAnchor = { x: ringRightX + ringW * 0.7, y: cy - halfH + ringInsetY + 12 };
         imbalancePos = { x: ringRightX + ringW * 0.5, y: cy + halfH * 0.48 };
-        weightTitle = isPlastic ? '内嵌重环 + POM 外壳包覆' : '内嵌配重环（铝壳包覆保护）';
-        weightSub1 = `环轴向内收压低 Z${subTight('g')} = ${geom.Zg.toFixed(1)} mm · 环占比 ${(geom.ringFrac * 100).toFixed(1)}%`;
-        weightSub2 = isPlastic ? `I${subTight('p')}/I${subTight('d')} 高且防脱环，但塑料热胀系数仍高于不锈钢` : `全榜最高稳定比 I${subTight('p')}/I${subTight('d')}，外铝抗摔防移位最稳健`;
+        weightTitle = isPlastic ? scText.wInPTitle : scText.wInMTitle;
+        weightSub1 = scText.wIn1((geom.ringFrac * 100).toFixed(1), geom.Zg.toFixed(1));
+        weightSub2 = isPlastic ? scText.wIn2P : scText.wIn2M;
       } else {
-        // Mono-metal or CNC Plastic (single material thick rim)
         const rimW = type.id === 'cnc_plastic' ? 16 : 11;
         const rFill = isPlastic ? pomRimFill : monoRimFill;
         const rStroke = isPlastic ? pomRimStroke : monoRimStroke;
@@ -1261,14 +1764,11 @@
         `;
         rightWeightAnchor = { x: cx + halfW - 1, y: cy - halfH + 16 };
         imbalancePos = { x: cx + halfW - rimW * 0.5, y: cy + halfH * 0.52 };
-        weightTitle = isPlastic ? '一体厚壁 CNC POM 外缘' : '一体成型 CNC 铝合金外缘';
-        weightSub1 = isPlastic
-          ? `无金属环（密度仅 1.41）· 质量向内摊薄 · R${subTight('g')} = ${geom.Rg.toFixed(1)} mm`
-          : `均质一体化无异质环界 · R${subTight('g')} = ${geom.Rg.toFixed(1)} mm · Z${subTight('g')} = ${geom.Zg.toFixed(1)} mm`;
-        weightSub2 = isPlastic ? '中心含金属轴座嵌件，空转最低但手感轻快温润' : '无环松动与热失配隐患，动平衡保持力与耐摔性极佳';
+        weightTitle = isPlastic ? scText.wPomTitle : scText.wMonoTitle;
+        weightSub1 = isPlastic ? scText.wPom1(geom.Rg.toFixed(1)) : scText.wMono1(geom.Rg.toFixed(1), geom.Zg.toFixed(1));
+        weightSub2 = isPlastic ? scText.wPom2 : scText.wMono2;
       }
 
-      // Add visible center metal threaded hub insert for all CNC plastic models
       if (isPlastic) {
         yoyoShapes += `
           <rect x="${(cx - gapPx - 9).toFixed(1)}" y="${(cy - 14).toFixed(1)}" width="8" height="28" rx="2" fill="${bearingStroke}" fill-opacity="0.55" stroke="${bearingStroke}" stroke-width="1" />
@@ -1276,13 +1776,66 @@
         `;
       }
 
-      // Imbalance warning ring (grows in real-world disturbance mode for sensitive structures)
       const vibeAmp = state.realMode ? (4 + type.vibeLossFactor * 16) : 0;
-      const balanceLabel = type.balanceRobust >= 88 ? '极佳' : (type.balanceRobust >= 72 ? '良好/中等' : '较敏感');
-
-      const bearingInfo = BEARING_PRESETS[state.bearing];
+      const balanceLabel = type.balanceRobust >= 88 ? scText.balBest : (type.balanceRobust >= 72 ? scText.balGood : scText.balSens);
+      const bearingLabel = t.bearings[state.bearing].label;
       const windSign = windageDeltaPct >= 0 ? '+' : '';
-      const modeTag = state.realMode ? '实战微扰工况' : '理想动平衡工况';
+      const modeShort = state.realMode ? scText.modeReal : scText.modeIdeal;
+
+      // Auto-size Top-Left Model Badge Card so text NEVER overflows
+      const badgeTitle = mText.name;
+      const badgeSub = `${mText.sub} · ${modeShort}`;
+      const badgeSubLines = wrapTextForSvg(badgeSub, 285, 12, 400);
+      const badgeW = Math.max(
+        220,
+        Math.min(
+          336,
+          Math.max(
+            measureSvgText(badgeTitle, 14.5, 700) + 46,
+            Math.max(...badgeSubLines.map(l => measureSvgText(l, 12, 400))) + 32
+          )
+        )
+      );
+      const badgeH = 38 + badgeSubLines.length * 17;
+
+      // Auto-size Top-Right Supercritical Blue Box
+      const boxX = 650;
+      const boxW = 450;
+      const boxInnerW = boxW - 40;
+      const boxL1 = scText.boxL1(wCr.toFixed(2));
+      const boxL2 = scText.boxL2(rpmCr.toFixed(1), Math.round(dyn.rpm0).toLocaleString(), Math.round(superRatio));
+      const boxL3 = scText.boxL3;
+      const boxL4 = scText.boxL4;
+      const boxH = 160;
+
+      // Auto-size Spin RPM Pill (opaque background hides string behind text!)
+      const spinLabel = scText.spinLbl(Math.round(dyn.rpm0).toLocaleString());
+      const spinPillW = Math.max(152, measureSvgText(spinLabel, 13.5, 700) + 28);
+
+      // Wrap String Label so it stays strictly left of boxX (max ~155px)
+      const stringLines = wrapTextForSvg(scText.stringLbl(Ls.toFixed(2)), boxX - (cx + 44) - 8, 12.5, 500);
+
+      // Wrap Right Callout lines strictly inside x=615..1100 (width 485px)
+      const rightX = 612;
+      const rightMaxW = 486;
+      const renderLines = (lines, x, yStart, lh, fs, fill, weight = 400, anchor = 'start') =>
+        lines.map((ln, idx) =>
+          `<text x="${x}" y="${(yStart + idx * lh).toFixed(1)}" text-anchor="${anchor}" font-size="${fs}" font-weight="${weight}" fill="${fill}">${escSvg(ln)}</text>`
+        ).join('');
+
+      const wTitleLines = wrapTextForSvg(weightTitle, rightMaxW, 14.5, 700);
+      const wSub1Lines  = wrapTextForSvg(weightSub1, rightMaxW, 12.5, 400);
+      const wSub2Lines  = wrapTextForSvg(weightSub2, rightMaxW, 12, 400);
+      const imbSub1Lines = wrapTextForSvg(scText.imbSub1(balanceLabel), rightMaxW, 12.5, 400);
+      const imbSub2Lines = wrapTextForSvg(scText.imbSub2(couplePct.toFixed(1)), rightMaxW, 12, 400);
+      const bearSubLines = wrapTextForSvg(scText.bearingSub(bearingLabel, Math.round(dyn.sleepTime), dyn.precessionDeg.toFixed(2)), rightMaxW, 12.5, 400);
+
+      // Wrap Left Callout lines strictly inside x=18..290 (width 272px)
+      const leftX = 286;
+      const leftMaxW = 266;
+      const idSubLines = wrapTextForSvg(scText.idSub(geom.ratio.toFixed(3), stableOk), leftMaxW, 12.5, 600);
+      const windSubLines = wrapTextForSvg(scText.windSub(R.toFixed(1), windSign, windageDeltaPct.toFixed(0)), leftMaxW, 12.5, 400);
+      const gyroSubLines = wrapTextForSvg(scText.gyroSub(dyn.L0_mNms.toFixed(2)), leftMaxW, 12.5, 500);
 
       svg.innerHTML = `
         <defs>
@@ -1294,38 +1847,39 @@
           </marker>
         </defs>
 
-        <!-- Current Model Badge (Top Left) -->
-        <g transform="translate(18, 18)">
-          <rect x="0" y="0" width="234" height="50" rx="10" fill="${isLight ? '#f8fafc' : 'rgba(30,41,59,0.6)'}" stroke="${C.border}" stroke-width="1" />
-          <circle cx="16" cy="18" r="5" fill="${C.series[type.id]}" />
-          <text x="28" y="22" font-size="14" font-weight="700" fill="${titleCol}">${type.name}</text>
-          <text x="14" y="40" font-size="12" fill="${subCol}">${type.subtitle} · ${modeTag}</text>
+        <!-- Current Model Badge (Top Left, auto-sized) -->
+        <g transform="translate(20, 18)">
+          <rect x="0" y="0" width="${badgeW.toFixed(1)}" height="${badgeH.toFixed(1)}" rx="12" fill="${badgeFill}" stroke="${C.border}" stroke-width="1.2" />
+          <circle cx="18" cy="21" r="5" fill="${C.series[type.id]}" />
+          <text x="30" y="25.5" font-size="14.5" font-weight="700" fill="${C.fg}">${escSvg(badgeTitle)}</text>
+          ${renderLines(badgeSubLines, 16, 44, 17, 12, C.muted, 400, 'start')}
         </g>
 
         <!-- Top-Right Blue Box: Soft-Support Supercritical Physics -->
-        <g transform="translate(558, 18)">
-          <rect x="0" y="0" width="402" height="146" rx="16" fill="${boxFill}" stroke="${boxStroke}" stroke-width="1.4" />
-          <text x="22" y="32" font-size="16" font-weight="700" fill="${boxTitleCol}">软支承 → 天生超临界</text>
-          <text x="22" y="59" font-size="14" font-family="ui-monospace, monospace" fill="${boxTextCol}">临界转速 ω${subTight('cr')} = √(g / L${subTight('s')}) ≈ ${wCr.toFixed(2)} rad/s</text>
-          <text x="22" y="85" font-size="14" font-family="ui-monospace, monospace" fill="${boxTextCol}">≈ ${rpmCr.toFixed(1)} RPM ≪ 工作 ${Math.round(dyn.rpm0).toLocaleString()} RPM (${Math.round(superRatio)}×)</text>
-          <text x="22" y="111" font-size="14" font-weight="600" fill="${boxTitleCol}">⇒ 转子自动定心，静不平衡量 e 不外显</text>
-          <text x="22" y="133" font-size="12.5" fill="${subCol}">注：偶不平衡 (I${subTight('p')}−I${subTight('d')})αω² 仍诱发摇摆与内壁蹭绳</text>
+        <g transform="translate(${boxX}, 18)">
+          <rect x="0" y="0" width="${boxW}" height="${boxH}" rx="16" fill="${boxFill}" stroke="${boxStroke}" stroke-width="1.4" />
+          <text x="20" y="34" font-size="15.5" font-weight="700" fill="${boxTitleCol}">${escSvg(scText.boxTitle)}</text>
+          <text x="20" y="64" font-size="13.5" font-weight="500" fill="${boxTextCol}" style="font-variant-numeric:tabular-nums">${escSvg(boxL1)}</text>
+          <text x="20" y="90" font-size="13.5" font-weight="600" fill="${boxTextCol}" style="font-variant-numeric:tabular-nums">${escSvg(boxL2)}</text>
+          <text x="20" y="118" font-size="13.5" font-weight="600" fill="${boxTitleCol}">${escSvg(boxL3)}</text>
+          <text x="20" y="142" font-size="12" fill="${C.muted}">${escSvg(boxL4)}</text>
         </g>
 
         <!-- Horizontal Spin Symmetry Axis -->
-        <line x1="240" y1="${cy}" x2="492" y2="${cy}" stroke="${guideStroke}" stroke-width="1.3" stroke-dasharray="5 5" />
+        <line x1="305" y1="${cy}" x2="585" y2="${cy}" stroke="${guideStroke}" stroke-width="1.3" stroke-dasharray="5 5" />
 
         <!-- Top Hand Anchor + Soft-Support Double String -->
         <rect x="${cx - 27}" y="26" width="54" height="14" rx="7" fill="${bearingFill}" stroke="${bearingStroke}" stroke-width="1.2" />
         <line x1="${cx - 4.5}" y1="40" x2="${cx - 4.5}" y2="${cy - 12}" stroke="${stringStroke}" stroke-width="2.2" />
         <line x1="${cx + 4.5}" y1="40" x2="${cx + 4.5}" y2="${cy - 12}" stroke="${stringStroke}" stroke-width="2.2" />
-        <text x="${cx + 36}" y="44" font-size="14" fill="${subCol}">绳 = 软支承 (L${subTight('s')} = ${Ls.toFixed(2)} m)</text>
+        ${renderLines(stringLines, cx + 38, 39, 17, 12.5, C.muted, 500, 'start')}
 
-        <!-- Curved Blue Spin Arrow & RPM Label -->
-        <text x="${cx}" y="94" text-anchor="middle" font-size="15" font-weight="700" fill="${spinBlue}">自转 ω = ${Math.round(dyn.rpm0).toLocaleString()} RPM</text>
-        <path d="M ${cx - 56} 126 Q ${cx} 100 ${cx + 56} 126" fill="none" stroke="${spinBlue}" stroke-width="2.3" stroke-linecap="round" marker-end="url(#spinArrow)" />
+        <!-- Spin RPM Pill (hides string cleanly behind text) -->
+        <rect x="${(cx - spinPillW / 2).toFixed(1)}" y="78" width="${spinPillW.toFixed(1)}" height="28" rx="14" fill="${badgeFill}" stroke="${boxStroke}" stroke-width="1.2" />
+        <text x="${cx}" y="96.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="${spinBlue}" style="font-variant-numeric:tabular-nums">${escSvg(spinLabel)}</text>
+        <path d="M ${cx - 58} 138 Q ${cx} 112 ${cx + 58} 138" fill="none" stroke="${spinBlue}" stroke-width="2.3" stroke-linecap="round" marker-end="url(#spinArrow)" />
 
-        <!-- Center Yoyo Cross-Section Vector Geometry -->
+        <!-- Center Yoyo Cross-Section -->
         ${yoyoShapes}
 
         <!-- Center Ball Bearing -->
@@ -1333,43 +1887,38 @@
         <circle cx="${cx}" cy="${cy}" r="4.2" fill="none" stroke="${bearingStroke}" stroke-width="1.4" />
         <path d="M ${cx - 5} ${cy + 13} Q ${cx} ${cy + 17} ${cx + 5} ${cy + 13}" fill="none" stroke="${stringStroke}" stroke-width="2" />
 
-        <!-- Red Imbalance Mass Dot (e) -->
-        ${vibeAmp > 0 ? `<circle cx="${imbalancePos.x.toFixed(1)}" cy="${imbalancePos.y.toFixed(1)}" r="${(6.5 + vibeAmp * 0.55).toFixed(1)}" fill="${errCol}" fill-opacity="0.18" stroke="${errCol}" stroke-width="1.1" stroke-dasharray="3 2" />` : ''}
-        <circle cx="${imbalancePos.x.toFixed(1)}" cy="${imbalancePos.y.toFixed(1)}" r="6" fill="${errCol}" stroke="${isLight ? '#ffffff' : '#0f172a'}" stroke-width="1.2" />
+        <!-- Red Imbalance Dot (e) -->
+        ${vibeAmp > 0 ? `<circle cx="${imbalancePos.x.toFixed(1)}" cy="${imbalancePos.y.toFixed(1)}" r="${(6.5 + vibeAmp * 0.55).toFixed(1)}" fill="${C.error}" fill-opacity="0.18" stroke="${C.error}" stroke-width="1.1" stroke-dasharray="3 2" />` : ''}
+        <circle cx="${imbalancePos.x.toFixed(1)}" cy="${imbalancePos.y.toFixed(1)}" r="6" fill="${C.error}" stroke="${isLight ? '#ffffff' : '#0f172a'}" stroke-width="1.3" />
 
-        <!-- ================= LEFT CALLOUTS ================= -->
-        <!-- 1. Gyroscopic Angular Momentum -->
-        <text x="218" y="168" text-anchor="end" font-size="15" font-weight="700" fill="${titleCol}">陀螺角动量</text>
-        <text x="218" y="189" text-anchor="end" font-size="13.5" font-family="ui-monospace, monospace" fill="${subCol}">L = I${subTight('p')}·ω = ${dyn.L0_mNms.toFixed(2)} mN·m·s</text>
-        <line x1="224" y1="184" x2="256" y2="${cy - 4}" stroke="${guideStroke}" stroke-width="1.25" stroke-dasharray="4 3" marker-end="url(#schArrow)" />
+        <!-- LEFT CALLOUTS -->
+        <text x="${leftX}" y="182" text-anchor="end" font-size="14.5" font-weight="700" fill="${C.fg}">${escSvg(scText.gyroTitle)}</text>
+        ${renderLines(gyroSubLines, leftX, 203, 17, 12.5, C.muted, 500, 'end')}
+        <line x1="${leftX + 10}" y1="196" x2="328" y2="${cy - 4}" stroke="${guideStroke}" stroke-width="1.25" stroke-dasharray="4 3" marker-end="url(#schArrow)" />
 
-        <!-- 2. Transverse / Equatorial Inertia Id -->
-        <text x="218" y="242" text-anchor="end" font-size="15" font-weight="700" fill="${titleCol}">横向(赤道)惯量 I${subTight('d')}</text>
-        <text x="218" y="263" text-anchor="end" font-size="13.5" font-family="ui-monospace, monospace" fill="${stableOk ? okCol : errCol}">要求 I${subTight('p')} &gt; I${subTight('d')}（当前 ${geom.ratio.toFixed(3)} ${stableOk ? '✓' : '⚠ 失稳'}）</text>
-        <line x1="224" y1="256" x2="${(cx - halfW - 3).toFixed(1)}" y2="${(cy + halfH * 0.45).toFixed(1)}" stroke="${guideStroke}" stroke-width="1.25" stroke-dasharray="4 3" marker-end="url(#schArrow)" />
+        <text x="${leftX}" y="264" text-anchor="end" font-size="14.5" font-weight="700" fill="${C.fg}">${escSvg(scText.idTitle)}</text>
+        ${renderLines(idSubLines, leftX, 285, 17, 12.5, stableOk ? C.success : C.error, 600, 'end')}
+        <line x1="${leftX + 10}" y1="278" x2="${(cx - halfW - 5).toFixed(1)}" y2="${(cy + halfH * 0.44).toFixed(1)}" stroke="${guideStroke}" stroke-width="1.25" stroke-dasharray="4 3" marker-end="url(#schArrow)" />
 
-        <!-- 3. Aerodynamic Windage Drag -->
-        <text x="218" y="318" text-anchor="end" font-size="15" font-weight="700" fill="${titleCol}">风阻 ∝ ω² R⁵</text>
-        <text x="218" y="339" text-anchor="end" font-size="13" font-family="ui-monospace, monospace" fill="${subCol}">R=${R.toFixed(1)}mm（较基准 ${windSign}${windageDeltaPct.toFixed(0)}%）</text>
-        <line x1="224" y1="330" x2="${(cx - halfW - 2).toFixed(1)}" y2="${(cy + halfH + 3).toFixed(1)}" stroke="${guideStroke}" stroke-width="1.25" stroke-dasharray="4 3" marker-end="url(#schArrow)" />
+        <text x="${leftX}" y="346" text-anchor="end" font-size="14.5" font-weight="700" fill="${C.fg}">${escSvg(scText.windTitle)}</text>
+        ${renderLines(windSubLines, leftX, 367, 17, 12.5, C.muted, 400, 'end')}
+        <line x1="${leftX + 10}" y1="358" x2="${(cx - halfW - 3).toFixed(1)}" y2="${(cy + halfH + 3).toFixed(1)}" stroke="${guideStroke}" stroke-width="1.25" stroke-dasharray="4 3" marker-end="url(#schArrow)" />
 
-        <!-- ================= RIGHT CALLOUTS ================= -->
-        <!-- 4. Rim / Ring Mass Distribution -->
-        <text x="506" y="198" text-anchor="start" font-size="15" font-weight="700" fill="${titleCol}">${weightTitle}</text>
-        <text x="506" y="218" text-anchor="start" font-size="13" fill="${subCol}">${weightSub1}</text>
-        <text x="506" y="236" text-anchor="start" font-size="12.5" fill="${subCol}">${weightSub2}</text>
-        <line x1="498" y1="202" x2="${(rightWeightAnchor.x + 5).toFixed(1)}" y2="${rightWeightAnchor.y.toFixed(1)}" stroke="${guideStroke}" stroke-width="1.25" stroke-dasharray="4 3" marker-end="url(#schArrow)" />
+        <!-- RIGHT CALLOUTS -->
+        ${renderLines(wTitleLines, rightX, 212, 19, 14.5, C.fg, 700, 'start')}
+        ${renderLines(wSub1Lines, rightX, 212 + wTitleLines.length * 19 + 2, 17, 12.5, C.muted, 400, 'start')}
+        ${renderLines(wSub2Lines, rightX, 212 + wTitleLines.length * 19 + wSub1Lines.length * 17 + 4, 16.5, 12, C.muted, 400, 'start')}
+        <line x1="${rightX - 10}" y1="212" x2="${(rightWeightAnchor.x + 5).toFixed(1)}" y2="${rightWeightAnchor.y.toFixed(1)}" stroke="${guideStroke}" stroke-width="1.25" stroke-dasharray="4 3" marker-end="url(#schArrow)" />
 
-        <!-- 5. Imbalance e / Couple Imbalance -->
-        <text x="506" y="274" text-anchor="start" font-size="15" font-weight="700" fill="${titleCol}">不平衡量 e / 偶不平衡 α</text>
-        <text x="506" y="294" text-anchor="start" font-size="13" fill="${subCol}">越小，甩动幅值与蹭绳衰减越小（抗抖：${balanceLabel}）</text>
-        <text x="506" y="312" text-anchor="start" font-size="12.5" font-family="ui-monospace, monospace" fill="${subCol}">偶不平衡放大因子 (I${subTight('p')}−I${subTight('d')})/I${subTight('p')} = ${couplePct.toFixed(1)}%</text>
-        <line x1="498" y1="278" x2="${(imbalancePos.x + 11).toFixed(1)}" y2="${imbalancePos.y.toFixed(1)}" stroke="${guideStroke}" stroke-width="1.25" stroke-dasharray="4 3" marker-end="url(#schArrow)" />
+        <text x="${rightX}" y="302" text-anchor="start" font-size="14.5" font-weight="700" fill="${C.fg}">${escSvg(scText.imbTitle)}</text>
+        ${renderLines(imbSub1Lines, rightX, 323, 17, 12.5, C.muted, 400, 'start')}
+        ${renderLines(imbSub2Lines, rightX, 323 + imbSub1Lines.length * 17 + 1, 16.5, 12, C.muted, 500, 'start')}
+        <line x1="${rightX - 10}" y1="302" x2="${(imbalancePos.x + 11).toFixed(1)}" y2="${imbalancePos.y.toFixed(1)}" stroke="${guideStroke}" stroke-width="1.25" stroke-dasharray="4 3" marker-end="url(#schArrow)" />
 
-        <!-- ================= BOTTOM BEARING CALLOUT ================= -->
-        <polyline points="${cx},${cy + 18} ${cx},356 496,356" fill="none" stroke="${guideStroke}" stroke-width="1.25" stroke-dasharray="4 3" marker-start="url(#schArrow)" />
-        <text x="506" y="352" text-anchor="start" font-size="14.5" font-weight="700" fill="${titleCol}">球轴承：隔离自转，同时传递拖曳力矩</text>
-        <text x="506" y="372" text-anchor="start" font-size="13" fill="${subCol}">当前：${bearingInfo.label} · 预测空转 ${Math.round(dyn.sleepTime)} s · 进动漂移 ${dyn.precessionDeg.toFixed(2)}°/s</text>
+        <!-- BOTTOM BEARING CALLOUT -->
+        <polyline points="${cx},${cy + 18} ${cx},396 ${rightX - 10},396" fill="none" stroke="${guideStroke}" stroke-width="1.25" stroke-dasharray="4 3" marker-start="url(#schArrow)" />
+        <text x="${rightX}" y="392" text-anchor="start" font-size="14" font-weight="700" fill="${C.fg}">${escSvg(scText.bearingTitle)}</text>
+        ${renderLines(bearSubLines, rightX, 412, 16.5, 12.5, C.muted, 400, 'start')}
       `;
     }
 
@@ -1378,198 +1927,146 @@
       const canvas = document.getElementById('sectionCanvas');
       const { ctx, w, h } = prepCanvas(canvas);
       const C = getThemeColors();
+      const t = T();
+      const ff = getFontStack();
 
       ctx.clearRect(0, 0, w, h);
-
       const resA = state.results[state.modelA];
       const resB = state.results[state.modelB];
       if (!resA || !resB) return;
 
       const R = state.D * 0.5;
       const Zmax = state.W * 0.5;
-
-      // Layout: horizontal axis = z (axial width), vertical axis = r (diameter)
-      // Left half (z < 0) renders Model A; Right half (z > 0) renders Model B
-      const padX = 28;
-      const padTop = 34;
-      const padBot = 30;
+      const padX = 28, padTop = 36, padBot = 32;
       const availW = w - padX * 2;
       const availH = h - padTop - padBot;
-
-      const scale = Math.min(availW / (2 * Zmax * 1.08), availH / (2 * R * 1.06));
+      const scale = Math.min(availW / (2 * Zmax * 1.12), availH / (2 * R * 1.10));
       const cx = w * 0.5;
       const cy = padTop + availH * 0.5;
 
-      // Subtle background grid
+      // Grid
       ctx.strokeStyle = C.border;
       ctx.lineWidth = 0.7;
       ctx.globalAlpha = 0.45;
-      const stepMm = 10;
-      for (let z = -30; z <= 30; z += stepMm) {
+      for (let z = -30; z <= 30; z += 10) {
         const x = cx + z * scale;
-        if (x > padX && x < w - padX) {
-          ctx.beginPath(); ctx.moveTo(x, padTop); ctx.lineTo(x, h - padBot); ctx.stroke();
-        }
+        if (x > padX && x < w - padX) { ctx.beginPath(); ctx.moveTo(x, padTop); ctx.lineTo(x, h - padBot); ctx.stroke(); }
       }
-      for (let r = -30; r <= 30; r += stepMm) {
+      for (let r = -30; r <= 30; r += 10) {
         const y = cy - r * scale;
-        if (y > padTop && y < h - padBot) {
-          ctx.beginPath(); ctx.moveTo(padX, y); ctx.lineTo(w - padX, y); ctx.stroke();
-        }
+        if (y > padTop && y < h - padBot) { ctx.beginPath(); ctx.moveTo(padX, y); ctx.lineTo(w - padX, y); ctx.stroke(); }
       }
       ctx.globalAlpha = 1;
 
       const maxGlobalIp = Math.max(resA.geom.maxIpDens, resB.geom.maxIpDens, 1e-6);
       const maxGlobalIz = Math.max(resA.geom.maxIzDens, resB.geom.maxIzDens, 1e-6);
 
-      // Helper to render one half-yoyo (side = -1 for Left A, +1 for Right B)
       function renderHalf(res, side) {
         const { geom, type } = res;
-        const dr = R / NR;
-        const dz = Zmax / NZ;
-        const cellW = dz * scale + 0.55;
-        const cellH = dr * scale + 0.55;
-
+        const dr = R / NR, dz = Zmax / NZ;
+        const cellW = dz * scale + 0.55, cellH = dr * scale + 0.55;
         for (let i = 0; i < NR; i++) {
-          const r = (i + 0.5) * dr;
-          const rowOff = i * NZ;
+          const r = (i + 0.5) * dr, rowOff = i * NZ;
           for (let j = 0; j < NZ; j++) {
             const mat = geom.grid[rowOff + j];
             if (mat === 0) continue;
             const z = (j + 0.5) * dz;
-
             let fill;
             if (state.layer === 'material') {
-              if (mat === 1) fill = C.matCore;
-              else if (mat === 5) fill = C.matTi;
-              else if (mat === 4) fill = C.matPC;
-              else if (mat === 3) fill = C.matSS;
-              else fill = type.bodyMat === 'AL' ? C.matAl : C.matPom;
+              fill = mat === 1 ? C.matCore : (mat === 5 ? C.matTi : (mat === 4 ? C.matPC : (mat === 3 ? C.matSS : (type.bodyMat === 'AL' ? C.matAl : C.matPom))));
             } else if (state.layer === 'ip') {
-              const t = geom.ipMap[rowOff + j] / maxGlobalIp;
-              fill = heatColor(Math.pow(t, 0.72), C.isLight);
+              fill = heatColor(Math.pow(geom.ipMap[rowOff + j] / maxGlobalIp, 0.72), C.isLight);
             } else {
-              const t = geom.izMap[rowOff + j] / maxGlobalIz;
-              fill = heatColor(Math.pow(t, 0.72), C.isLight);
+              fill = heatColor(Math.pow(geom.izMap[rowOff + j] / maxGlobalIz, 0.72), C.isLight);
             }
-
             ctx.fillStyle = fill;
             const x = side < 0 ? cx - (z + dz * 0.5) * scale : cx + (z - dz * 0.5) * scale;
-            // Upper + Lower symmetric lobes
-            const yUp = cy - (r + dr * 0.5) * scale;
-            const yDn = cy + (r - dr * 0.5) * scale;
-            ctx.fillRect(x, yUp, cellW, cellH);
-            ctx.fillRect(x, yDn, cellW, cellH);
+            ctx.fillRect(x, cy - (r + dr * 0.5) * scale, cellW, cellH);
+            ctx.fillRect(x, cy + (r - dr * 0.5) * scale, cellW, cellH);
           }
         }
 
-        // Draw Rg (radial gyration radius) horizontal dashed line
-        const yRgUp = cy - geom.Rg * scale;
-        const yRgDn = cy + geom.Rg * scale;
-        const x0 = cx;
+        const yRgUp = cy - geom.Rg * scale, yRgDn = cy + geom.Rg * scale;
         const x1 = cx + side * Zmax * scale;
-
         ctx.save();
         ctx.strokeStyle = C.series[type.id];
         ctx.lineWidth = 1.6;
         ctx.setLineDash([4, 3]);
         ctx.beginPath();
-        ctx.moveTo(x0, yRgUp); ctx.lineTo(x1, yRgUp);
-        ctx.moveTo(x0, yRgDn); ctx.lineTo(x1, yRgDn);
+        ctx.moveTo(cx, yRgUp); ctx.lineTo(x1, yRgUp);
+        ctx.moveTo(cx, yRgDn); ctx.lineTo(x1, yRgDn);
         ctx.stroke();
 
-        // Draw Zg (axial gyration half-width) vertical dashed line
         const xZg = cx + side * geom.Zg * scale;
         ctx.strokeStyle = C.fg;
         ctx.globalAlpha = 0.65;
         ctx.setLineDash([2, 3]);
-        ctx.beginPath();
-        ctx.moveTo(xZg, cy - R * scale);
-        ctx.lineTo(xZg, cy + R * scale);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(xZg, cy - R * scale); ctx.lineTo(xZg, cy + R * scale); ctx.stroke();
         ctx.restore();
 
-        // Label Rg & Zg cleanly
-        ctx.font = '600 12px ui-monospace, monospace';
+        ctx.font = `600 11.5px ${ff}`;
         ctx.fillStyle = C.series[type.id];
         ctx.textAlign = side < 0 ? 'left' : 'right';
-        const labelX = side < 0 ? Math.max(8, x1 - 2) : Math.min(w - 8, x1 + 2);
-        ctx.fillText(`Rg ${geom.Rg.toFixed(1)}mm`, labelX, yRgUp - 4);
+        ctx.fillText(`Rg ${geom.Rg.toFixed(1)} mm`, side < 0 ? Math.max(8, x1 - 4) : Math.min(w - 8, x1 + 4), yRgUp - 5);
 
         ctx.fillStyle = C.fg;
         ctx.textAlign = 'center';
-        ctx.fillText(`Zg ${geom.Zg.toFixed(1)}`, xZg, cy + R * scale + 16);
+        ctx.fillText(`Zg ${geom.Zg.toFixed(1)}`, xZg, cy + R * scale + 15);
       }
 
       renderHalf(resA, -1);
       renderHalf(resB, +1);
 
-      // Center spin axis (horizontal z-axis) & symmetry plane (vertical r-axis / string gap)
       ctx.save();
-      // String line in center gap
       ctx.strokeStyle = C.warning;
       ctx.lineWidth = 1.6;
       ctx.setLineDash([6, 4]);
-      ctx.beginPath();
-      ctx.moveTo(cx, padTop - 4);
-      ctx.lineTo(cx, h - padBot + 4);
-      ctx.stroke();
-
-      // Rotation axis (z-axis)
+      ctx.beginPath(); ctx.moveTo(cx, padTop - 4); ctx.lineTo(cx, h - padBot + 4); ctx.stroke();
       ctx.strokeStyle = C.muted;
       ctx.lineWidth = 1.1;
       ctx.setLineDash([8, 4, 2, 4]);
-      ctx.beginPath();
-      ctx.moveTo(padX, cy);
-      ctx.lineTo(w - padX, cy);
-      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(padX, cy); ctx.lineTo(w - padX, cy); ctx.stroke();
       ctx.restore();
 
-      // Top titles for Left A & Right B
-      ctx.font = '700 12px sans-serif';
+      const maxHdr = (w - 30) * 0.48;
+      ctx.font = `700 12px ${ff}`;
       ctx.textAlign = 'left';
       ctx.fillStyle = C.series[resA.type.id];
-      ctx.fillText(`◀ A: ${resA.type.name} (Ip=${resA.geom.Ip.toFixed(0)})`, 10, 19);
+      ctx.fillText(`◀ A: ${t.models[resA.type.id].short} (Ip=${resA.geom.Ip.toFixed(0)})`, 10, 20, maxHdr);
 
       ctx.textAlign = 'right';
       ctx.fillStyle = C.series[resB.type.id];
-      ctx.fillText(`B: ${resB.type.name} (Ip=${resB.geom.Ip.toFixed(0)}) ▶`, w - 10, 19);
+      ctx.fillText(`B: ${t.models[resB.type.id].short} (Ip=${resB.geom.Ip.toFixed(0)}) ▶`, w - 10, 20, maxHdr);
 
-      // Center axis tag
-      ctx.font = '500 12px sans-serif';
+      ctx.font = `500 11.5px ${ff}`;
       ctx.textAlign = 'center';
       ctx.fillStyle = C.muted;
-      ctx.fillText('绳隙对称面 (z=0)', cx, h - 6);
+      ctx.fillText(t.centerPlane, cx, h - 8);
 
-      // Update section legend
       const legendEl = document.getElementById('sectionLegend');
       if (state.layer === 'material') {
-        legendEl.innerHTML = `
-          <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm inline-block" style="background:${C.matAl}"></i>铝合金</span>
-          <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm inline-block" style="background:${C.matPom}"></i>CNC POM</span>
-          <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm inline-block border border-[var(--border)]" style="background:${C.matPC}"></i>CNC PC外环</span>
-          <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm inline-block" style="background:${C.matSS}"></i>304不锈钢环</span>
-          <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm inline-block" style="background:${C.matTi}"></i>钛中轴</span>
-          <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm inline-block" style="background:${C.matCore}"></i>钢轴/轴承</span>
-        `;
+        const ml = t.matLabels;
+        const swatches = [C.matAl, C.matPom, C.matPC, C.matSS, C.matTi, C.matCore];
+        legendEl.innerHTML = ml.map((lbl, i) =>
+          `<span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm inline-block ${i === 2 ? 'border border-[var(--border)]' : ''}" style="background:${swatches[i]}"></i>${lbl}</span>`
+        ).join('');
       } else {
-        const lbl = state.layer === 'ip' ? '极惯量贡献 (r³·ρ：越红越强)' : '轴向惯量惩罚 (r·z²·ρ：越红越拖累稳定比)';
+        const hiLbl = state.layer === 'ip' ? t.heatHighIp : t.heatHighIz;
         legendEl.innerHTML = `
           <span class="inline-flex items-center gap-1.5">
-            <span>低</span>
+            <span>${t.heatLow}</span>
             <span class="inline-block w-24 h-2.5 rounded-sm" style="background:linear-gradient(90deg, ${heatColor(0.05, C.isLight)}, ${heatColor(0.35, C.isLight)}, ${heatColor(0.68, C.isLight)}, ${heatColor(1, C.isLight)})"></span>
-            <span>高 · ${lbl}</span>
+            <span>${hiLbl}</span>
           </span>
         `;
       }
 
-      // Render A vs B delta cards
       const barsEl = document.getElementById('abCompareBars');
       const items = [
-        { label: '极转动惯量 Ip', a: resA.geom.Ip, b: resB.geom.Ip, unit: 'g·cm²', fmt: v => v.toFixed(1), higherGood: true },
-        { label: '自旋稳定比 Ip/Id', a: resA.geom.ratio, b: resB.geom.ratio, unit: '', fmt: v => v.toFixed(3), higherGood: true },
-        { label: '预测空转时长', a: resA.dyn.sleepTime, b: resB.dyn.sleepTime, unit: 's', fmt: v => v.toFixed(0), higherGood: true },
-        { label: '进动漂移(越小越稳)', a: resA.dyn.precessionDeg, b: resB.dyn.precessionDeg, unit: '°/s', fmt: v => v.toFixed(2), higherGood: false }
+        { label: t.abLabels[0], a: resA.geom.Ip, b: resB.geom.Ip, unit: 'g·cm²', fmt: v => v.toFixed(1), higherGood: true },
+        { label: t.abLabels[1], a: resA.geom.ratio, b: resB.geom.ratio, unit: '', fmt: v => v.toFixed(3), higherGood: true },
+        { label: t.abLabels[2], a: resA.dyn.sleepTime, b: resB.dyn.sleepTime, unit: 's', fmt: v => v.toFixed(0), higherGood: true },
+        { label: t.abLabels[3], a: resA.dyn.precessionDeg, b: resB.dyn.precessionDeg, unit: '°/s', fmt: v => v.toFixed(2), higherGood: false }
       ];
       barsEl.innerHTML = items.map(it => {
         const diff = ((it.b - it.a) / it.a) * 100;
@@ -1578,12 +2075,12 @@
         return `
           <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-2 space-y-1">
             <div class="text-[var(--muted-foreground)] truncate">${it.label}</div>
-            <div class="flex items-baseline justify-between font-mono tabular-nums">
+            <div class="flex items-baseline justify-between num gap-1">
               <span style="color:${C.series[resA.type.id]}" class="font-bold">A ${it.fmt(it.a)}</span>
               <span style="color:${C.series[resB.type.id]}" class="font-bold">B ${it.fmt(it.b)}</span>
             </div>
-            <div class="text-xs font-mono ${bWins ? 'text-[var(--success)]' : 'text-[var(--warning)]'}">
-              B 相对 A: ${sign}${diff.toFixed(1)}% ${it.unit}
+            <div class="text-xs num font-medium ${bWins ? 'text-[var(--success)]' : 'text-[var(--warning)]'}">
+              ${t.bVsA} ${sign}${diff.toFixed(1)}% ${it.unit}
             </div>
           </div>
         `;
@@ -1595,32 +2092,29 @@
       const canvas = document.getElementById('curveCanvas');
       const { ctx, w, h } = prepCanvas(canvas);
       const C = getThemeColors();
+      const t = T();
+      const ff = getFontStack();
 
       ctx.clearRect(0, 0, w, h);
-
-      const all = YOYO_TYPES.map(t => state.results[t.id]);
+      const all = YOYO_TYPES.map(tp => state.results[tp.id]);
       const maxT = Math.ceil(Math.max(...all.map(r => r.dyn.sleepTime)) / 50) * 50;
       const isRpm = state.curveMetric === 'rpm';
       const maxY = isRpm
         ? Math.ceil(Math.max(...all.map(r => r.dyn.rpm0)) / 1000) * 1000
         : Math.ceil(Math.max(...all.map(r => r.dyn.L0_mNms)) / 5) * 5;
 
-      const padL = 50, padR = 16, padT = 16, padB = 30;
-      const pw = w - padL - padR;
-      const ph = h - padT - padB;
-
-      const xOf = t => padL + (t / maxT) * pw;
+      const padL = 48, padR = 16, padT = 16, padB = 30;
+      const pw = w - padL - padR, ph = h - padT - padB;
+      const xOf = tv => padL + (tv / maxT) * pw;
       const yOf = val => padT + ph - (val / maxY) * ph;
 
-      // Grid lines & axis ticks
-      ctx.font = '500 12px ui-monospace, monospace';
+      ctx.font = `500 11.5px ${ff}`;
       ctx.strokeStyle = C.border;
       ctx.lineWidth = 0.8;
       ctx.fillStyle = C.muted;
 
-      const ySteps = 4;
-      for (let i = 0; i <= ySteps; i++) {
-        const val = (maxY / ySteps) * i;
+      for (let i = 0; i <= 4; i++) {
+        const val = (maxY / 4) * i;
         const y = yOf(val);
         ctx.globalAlpha = 0.45;
         ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
@@ -1640,30 +2134,25 @@
         ctx.fillText(`${Math.round(tVal)}s`, x, h - 10);
       }
 
-      // Y-axis unit tag
       ctx.textAlign = 'left';
       ctx.fillStyle = C.muted;
       ctx.fillText(isRpm ? 'RPM' : 'mN·m·s', padL + 4, padT + 11);
 
-      // Draw all 6 curves
       all.forEach(item => {
-        const isSelectedAB = item.type.id === state.modelA || item.type.id === state.modelB;
+        const isSel = item.type.id === state.modelA || item.type.id === state.modelB;
         ctx.save();
         ctx.strokeStyle = C.series[item.type.id];
-        ctx.lineWidth = isSelectedAB ? 2.5 : 1.5;
-        ctx.globalAlpha = isSelectedAB ? 1.0 : 0.65;
+        ctx.lineWidth = isSel ? 2.5 : 1.5;
+        ctx.globalAlpha = isSel ? 1.0 : 0.65;
         ctx.beginPath();
         item.dyn.history.forEach((pt, idx) => {
-          const x = xOf(pt.t);
-          const y = yOf(isRpm ? pt.rpm : pt.L);
-          if (idx === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
+          const x = xOf(pt.t), y = yOf(isRpm ? pt.rpm : pt.L);
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         });
         ctx.stroke();
         ctx.restore();
       });
 
-      // Hover vertical crosshair & readout
       if (state.hoverTime !== null && state.hoverTime >= 0 && state.hoverTime <= maxT) {
         const hx = xOf(state.hoverTime);
         ctx.save();
@@ -1673,7 +2162,6 @@
         ctx.beginPath(); ctx.moveTo(hx, padT); ctx.lineTo(hx, h - padB); ctx.stroke();
         ctx.restore();
 
-        // Sample values at hoverTime
         const rows = all.map(item => {
           const hist = item.dyn.history;
           let val = 0;
@@ -1688,35 +2176,30 @@
               }
             }
           }
-          // Dot on curve
           ctx.fillStyle = C.series[item.type.id];
-          ctx.beginPath();
-          ctx.arc(hx, yOf(val), 3.2, 0, Math.PI * 2);
-          ctx.fill();
-          return { name: item.type.shortName, color: C.series[item.type.id], val };
+          ctx.beginPath(); ctx.arc(hx, yOf(val), 3.2, 0, Math.PI * 2); ctx.fill();
+          return { name: t.models[item.type.id].short, color: C.series[item.type.id], val };
         }).sort((a, b) => b.val - a.val);
 
-        // Tooltip box
-        const boxW = 148;
-        const boxH = 22 + rows.length * 16;
-        const bx = hx + 10 + boxW > w - padR ? hx - boxW - 10 : hx + 10;
+        ctx.font = `500 11.5px ${ff}`;
+        const maxNameW = Math.max(...rows.map(r => ctx.measureText(r.name).width));
+        const boxW = Math.max(146, Math.ceil(maxNameW + 78));
+        const boxH = 24 + rows.length * 16;
+        const bx = hx + 10 + boxW > w - padR ? Math.max(padL, hx - boxW - 10) : hx + 10;
         const by = padT + 4;
         ctx.fillStyle = C.card;
         ctx.strokeStyle = C.border;
         ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.roundRect(bx, by, boxW, boxH, 6);
-        ctx.fill();
-        ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(bx, by, boxW, boxH, 7); ctx.fill(); ctx.stroke();
 
-        ctx.font = '700 12px ui-monospace, monospace';
+        ctx.font = `700 11.5px ${ff}`;
         ctx.fillStyle = C.fg;
         ctx.textAlign = 'left';
-        ctx.fillText(`t = ${state.hoverTime.toFixed(0)} s`, bx + 8, by + 15);
+        ctx.fillText(`t = ${state.hoverTime.toFixed(0)} s`, bx + 8, by + 16);
 
-        ctx.font = '500 12px ui-monospace, monospace';
+        ctx.font = `500 11.5px ${ff}`;
         rows.forEach((r, idx) => {
-          const ry = by + 32 + idx * 16;
+          const ry = by + 33 + idx * 16;
           ctx.fillStyle = r.color;
           ctx.fillRect(bx + 8, ry - 8, 7, 7);
           ctx.fillStyle = C.fg;
@@ -1727,13 +2210,12 @@
         });
       }
 
-      // Legend
       document.getElementById('curveLegend').innerHTML = all.map(item => {
         const hi = item.type.id === state.modelA || item.type.id === state.modelB;
         return `
           <span class="inline-flex items-center gap-1 ${hi ? 'font-bold text-[var(--foreground)]' : 'text-[var(--muted-foreground)]'}">
             <i class="w-2.5 h-1 rounded-full inline-block" style="background:${C.series[item.type.id]}"></i>
-            ${item.type.shortName} (${Math.round(item.dyn.sleepTime)}s)
+            ${t.models[item.type.id].short} (${Math.round(item.dyn.sleepTime)}s)
           </span>
         `;
       }).join('');
@@ -1744,15 +2226,15 @@
       const canvas = document.getElementById('radarCanvas');
       const { ctx, w, h } = prepCanvas(canvas);
       const C = getThemeColors();
+      const t = T();
+      const ff = getFontStack();
 
       ctx.clearRect(0, 0, w, h);
-
-      const axes = ['空转续航', '陀螺抗倾覆', '自旋稳定比', '动平衡/抗抖', '刚度与耐摔', '操控灵动性'];
+      const axes = t.radarAxes;
       const cx = w * 0.5;
       const cy = h * 0.52;
-      const rad = Math.min(w * 0.34, h * 0.36);
+      const rad = Math.min(w * (currentLang === 'en' ? 0.25 : 0.29), h * 0.34);
 
-      // Concentric polygons
       ctx.strokeStyle = C.border;
       ctx.lineWidth = 0.8;
       [0.25, 0.5, 0.75, 1.0].forEach(lvl => {
@@ -1761,8 +2243,7 @@
           const ang = -Math.PI / 2 + (i * Math.PI * 2) / 6;
           const x = cx + Math.cos(ang) * rad * lvl;
           const y = cy + Math.sin(ang) * rad * lvl;
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
         ctx.closePath();
         ctx.globalAlpha = lvl === 1 ? 0.8 : 0.4;
@@ -1770,27 +2251,24 @@
       });
       ctx.globalAlpha = 1;
 
-      // Axis spokes & labels
-      ctx.font = '600 12px sans-serif';
+      ctx.font = `600 11.5px ${ff}`;
       ctx.fillStyle = C.muted;
       for (let i = 0; i < 6; i++) {
         const ang = -Math.PI / 2 + (i * Math.PI * 2) / 6;
-        const x = cx + Math.cos(ang) * rad;
-        const y = cy + Math.sin(ang) * rad;
         ctx.strokeStyle = C.border;
         ctx.globalAlpha = 0.5;
-        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x, y); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad); ctx.stroke();
         ctx.globalAlpha = 1;
 
         const lx = cx + Math.cos(ang) * (rad + 14);
         const ly = cy + Math.sin(ang) * (rad + 14);
         ctx.textAlign = Math.abs(Math.cos(ang)) < 0.15 ? 'center' : (Math.cos(ang) > 0 ? 'left' : 'right');
         ctx.textBaseline = Math.abs(Math.sin(ang)) < 0.15 ? 'middle' : (Math.sin(ang) > 0 ? 'top' : 'bottom');
-        ctx.fillText(axes[i], lx, ly);
+        const maxLblW = Math.abs(Math.cos(ang)) < 0.15 ? w * 0.6 : Math.max(60, (w / 2) - Math.abs(lx - cx) - 8);
+        ctx.fillText(axes[i], lx, ly, maxLblW);
       }
       ctx.textBaseline = 'alphabetic';
 
-      // Draw enabled models
       YOYO_TYPES.forEach(type => {
         if (!state.radarEnabled.has(type.id)) return;
         const item = state.results[type.id];
@@ -1800,10 +2278,8 @@
         item.scores.forEach((sc, i) => {
           const ang = -Math.PI / 2 + (i * Math.PI * 2) / 6;
           const r = (sc / 100) * rad;
-          const x = cx + Math.cos(ang) * r;
-          const y = cy + Math.sin(ang) * r;
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
+          const x = cx + Math.cos(ang) * r, y = cy + Math.sin(ang) * r;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         });
         ctx.closePath();
         ctx.fillStyle = col;
@@ -1816,15 +2292,13 @@
         ctx.restore();
       });
 
-      // Radar toggle buttons
       const wrap = document.getElementById('radarToggles');
-      wrap.innerHTML = YOYO_TYPES.map(t => {
-        const active = state.radarEnabled.has(t.id);
-        const col = C.series[t.id];
+      wrap.innerHTML = YOYO_TYPES.map(tp => {
+        const active = state.radarEnabled.has(tp.id);
         return `
-          <button data-radar="${t.id}" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-xs transition-opacity ${active ? 'border-[var(--border)] bg-[var(--background)] font-semibold' : 'border-transparent opacity-45'}">
-            <span class="w-2 h-2 rounded-full" style="background:${col}"></span>
-            ${t.shortName}
+          <button data-radar="${tp.id}" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-xs transition-opacity ${active ? 'border-[var(--border)] bg-[var(--background)] font-semibold' : 'border-transparent opacity-45'}">
+            <span class="w-2 h-2 rounded-full" style="background:${C.series[tp.id]}"></span>
+            ${t.models[tp.id].short}
           </button>
         `;
       }).join('');
@@ -1838,33 +2312,54 @@
       });
     }
 
-    // --- D. COMPREHENSIVE TABLE RENDERER ---
+    // --- D. MATRIX TABLE RENDERER ---
     function renderMatrix() {
       const C = getThemeColors();
-      const all = YOYO_TYPES.map(t => state.results[t.id]);
+      const t = T();
+      const th = t.tableHeaders;
 
+      document.getElementById('matrixHeadRow').innerHTML = `
+        <th class="py-2 px-2.5 font-semibold">${th.type}</th>
+        <th class="py-2 px-2 font-semibold">${th.ratio}</th>
+        <th class="py-2 px-2 font-semibold text-right">${th.mass}</th>
+        <th class="py-2 px-2 font-semibold text-right">${th.ringFrac}</th>
+        <th class="py-2 px-2 font-semibold text-right">${th.ip}</th>
+        <th class="py-2 px-2 font-semibold text-right">${th.id}</th>
+        <th class="py-2 px-2 font-semibold text-right">${th.stab}</th>
+        <th class="py-2 px-2 font-semibold text-right">${th.rgzg}</th>
+        <th class="py-2 px-2 font-semibold text-right">${th.rpm}</th>
+        <th class="py-2 px-2 font-semibold text-right">${th.l0}</th>
+        <th class="py-2 px-2 font-semibold text-right">${th.sleep}</th>
+        <th class="py-2 px-2 font-semibold text-right">${th.prec}<br/><span class="font-normal">(°/s @${state.disturbTorque.toFixed(2)}mN·m)</span></th>
+        <th class="py-2 px-2.5 font-semibold">${th.eval}</th>
+      `;
+
+      const all = YOYO_TYPES.map(tp => state.results[tp.id]);
       const bestIp = Math.max(...all.map(r => r.geom.Ip));
       const bestRatio = Math.max(...all.map(r => r.geom.ratio));
       const bestL0 = Math.max(...all.map(r => r.dyn.L0_mNms));
       const bestSleep = Math.max(...all.map(r => r.dyn.sleepTime));
       const bestPrec = Math.min(...all.map(r => r.dyn.precessionDeg));
 
-      const bodyMetalInfo = BODY_METAL_PRESETS[state.bodyMetal];
-      const ringMetalInfo = RING_METAL_PRESETS[state.ringMetal];
+      const bm = t.bodyMetals[state.bodyMetal];
+      const rm = t.ringMetals[state.ringMetal];
+      const bRhoCur = BODY_METAL_PRESETS[state.bodyMetal].rho;
+      const rRhoCur = RING_METAL_PRESETS[state.ringMetal].rho;
+
       const tbody = document.getElementById('matrixBody');
       tbody.innerHTML = all.map(item => {
         const { type, geom, dyn } = item;
-        const bRho = type.bodyMat === 'AL' ? bodyMetalInfo.rho : MATERIALS.POM.rho;
+        const mInfo = t.models[type.id];
+        const bRho = type.bodyMat === 'AL' ? bRhoCur : MATERIALS.POM.rho;
         const densityRatio = type.ringType === 'none'
-          ? '1.00 : 1 (均质)'
+          ? t.homogeneous
           : (type.ringType === 'tri'
-            ? `PC 1.2 : ${bodyMetalInfo.name.replace(' ', '')} ${bRho.toFixed(1)} : ${ringMetalInfo.short} ${ringMetalInfo.rho.toFixed(1)}`
-            : `${(ringMetalInfo.rho / bRho).toFixed(2)} : 1`);
+            ? `PC 1.2 : ${bm.name} ${bRho.toFixed(1)} : ${rm.short} ${rRhoCur.toFixed(1)}`
+            : `${(rRhoCur / bRho).toFixed(2)} : 1`);
         const rgZg = geom.Rg / geom.Zg;
         const isA = type.id === state.modelA;
         const isB = type.id === state.modelB;
-
-        const hl = (cond) => cond ? 'font-bold text-[var(--primary)]' : '';
+        const hl = cond => cond ? 'font-bold text-[var(--primary)]' : '';
 
         return `
           <tr data-row-id="${type.id}" class="cursor-pointer hover:bg-[var(--accent)] transition-colors ${isA || isB ? 'bg-[var(--background)]' : ''}">
@@ -1873,26 +2368,26 @@
                 <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${C.series[type.id]}"></span>
                 <div>
                   <div class="font-semibold flex items-center gap-1.5">
-                    ${type.name}
+                    ${mInfo.name}
                     ${isA ? '<span class="px-1 rounded text-[11px] bg-[var(--primary)] text-[var(--primary-foreground)]">A</span>' : ''}
                     ${isB ? '<span class="px-1 rounded text-[11px] bg-[var(--secondary)] text-[var(--secondary-foreground)]">B</span>' : ''}
                   </div>
-                  <div class="text-[var(--muted-foreground)]">${type.subtitle}</div>
+                  <div class="text-[var(--muted-foreground)]">${mInfo.sub}</div>
                 </div>
               </div>
             </td>
-            <td class="py-2 px-2 font-mono text-[var(--muted-foreground)]">${densityRatio}</td>
-            <td class="py-2 px-2 text-right font-mono tabular-nums ${geom.massCapped ? 'text-[var(--warning)] font-semibold' : ''}" title="${geom.massCapped ? '受低密度与小体积包络限制，无法达到目标总重' : ''}">${geom.mass.toFixed(1)}${geom.massCapped ? '*' : ''}</td>
-            <td class="py-2 px-2 text-right font-mono tabular-nums">${type.ringType === 'none' ? '—' : (geom.ringFrac * 100).toFixed(1) + '%'}</td>
-            <td class="py-2 px-2 text-right font-mono tabular-nums ${hl(geom.Ip === bestIp)}">${geom.Ip.toFixed(1)}</td>
-            <td class="py-2 px-2 text-right font-mono tabular-nums">${geom.Id.toFixed(1)}</td>
-            <td class="py-2 px-2 text-right font-mono tabular-nums ${hl(geom.ratio === bestRatio)}">${geom.ratio.toFixed(3)}</td>
-            <td class="py-2 px-2 text-right font-mono tabular-nums ${rgZg < 1.48 ? 'text-[var(--warning)] font-semibold' : ''}">${rgZg.toFixed(2)}</td>
-            <td class="py-2 px-2 text-right font-mono tabular-nums">${Math.round(dyn.rpm0).toLocaleString()}</td>
-            <td class="py-2 px-2 text-right font-mono tabular-nums ${hl(dyn.L0_mNms === bestL0)}">${dyn.L0_mNms.toFixed(2)}</td>
-            <td class="py-2 px-2 text-right font-mono tabular-nums ${hl(dyn.sleepTime === bestSleep)}">${Math.round(dyn.sleepTime)} s</td>
-            <td class="py-2 px-2 text-right font-mono tabular-nums ${hl(dyn.precessionDeg === bestPrec)}">${dyn.precessionDeg.toFixed(2)}</td>
-            <td class="py-2 px-2.5 text-[var(--muted-foreground)] whitespace-normal min-w-[210px]">${type.balanceNote}</td>
+            <td class="py-2 px-2 num text-[var(--muted-foreground)]">${densityRatio}</td>
+            <td class="py-2 px-2 text-right num ${geom.massCapped ? 'text-[var(--warning)] font-semibold' : ''}" title="${geom.massCapped ? t.massCapTitle : ''}">${geom.mass.toFixed(1)}${geom.massCapped ? '*' : ''}</td>
+            <td class="py-2 px-2 text-right num">${type.ringType === 'none' ? '—' : (geom.ringFrac * 100).toFixed(1) + '%'}</td>
+            <td class="py-2 px-2 text-right num ${hl(geom.Ip === bestIp)}">${geom.Ip.toFixed(1)}</td>
+            <td class="py-2 px-2 text-right num">${geom.Id.toFixed(1)}</td>
+            <td class="py-2 px-2 text-right num ${hl(geom.ratio === bestRatio)}">${geom.ratio.toFixed(3)}</td>
+            <td class="py-2 px-2 text-right num ${rgZg < 1.48 ? 'text-[var(--warning)] font-semibold' : ''}">${rgZg.toFixed(2)}</td>
+            <td class="py-2 px-2 text-right num">${Math.round(dyn.rpm0).toLocaleString()}</td>
+            <td class="py-2 px-2 text-right num ${hl(dyn.L0_mNms === bestL0)}">${dyn.L0_mNms.toFixed(2)}</td>
+            <td class="py-2 px-2 text-right num ${hl(dyn.sleepTime === bestSleep)}">${Math.round(dyn.sleepTime)}${t.secUnit}</td>
+            <td class="py-2 px-2 text-right num ${hl(dyn.precessionDeg === bestPrec)}">${dyn.precessionDeg.toFixed(2)}</td>
+            <td class="py-2 px-2.5 text-[var(--muted-foreground)] whitespace-normal min-w-[210px]">${mInfo.note}</td>
           </tr>
         `;
       }).join('');
@@ -1900,9 +2395,7 @@
       tbody.querySelectorAll('tr[data-row-id]').forEach(tr => {
         tr.addEventListener('click', () => {
           const id = tr.dataset.rowId;
-          if (id === state.modelB) {
-            state.modelB = state.modelA;
-          }
+          if (id === state.modelB) state.modelB = state.modelA;
           state.modelA = id;
           state.schematicModel = id;
           document.getElementById('selectA').value = state.modelA;
@@ -1911,15 +2404,11 @@
         });
       });
 
-      const airDesc = state.airDensity <= 0.15 ? '近真空腔' : (state.airDensity <= 0.95 ? '高原低压' : '常压空气');
-      const hintEl = document.getElementById('envHint');
-      if (hintEl) hintEl.textContent = `${airDesc} · ${ringMetalInfo.name} / ${bodyMetalInfo.name}`;
-      const precHeader = document.getElementById('precTorqueHeader');
-      if (precHeader) precHeader.textContent = `(°/s @${state.disturbTorque.toFixed(2)}mN·m)`;
-
+      const airDesc = state.airDensity <= 0.15 ? t.airTags[0] : (state.airDensity <= 0.95 ? t.airTags[1] : t.airTags[2]);
+      document.getElementById('envHint').textContent = `${airDesc} · ${rm.name} / ${bm.name}`;
       document.getElementById('modeBadge').textContent = state.realMode
-        ? `当前：实战微扰工况 (${Math.round(state.vibeScale * 100)}% 强度)`
-        : '当前：理想动平衡工况（出厂零偏心理论上限）';
+        ? t.modeBadgeReal(Math.round(state.vibeScale * 100))
+        : t.modeBadgeIdeal;
     }
 
     function redrawAll() {
@@ -1936,24 +2425,113 @@
     }
 
     // =========================================================================
-    // 7. EVENT WIRING
+    // 7. LANGUAGE & THEME APPLICATION
+    // =========================================================================
+    const shapeTag = v => {
+      const tags = T().shapeTags;
+      return v < 0.95 ? tags[0] : (v < 1.38 ? tags[1] : tags[2]);
+    };
+
+    function updateThemeBtnLabel() {
+      const isLight = document.documentElement.classList.contains('light');
+      const btn = document.getElementById('toggleThemeBtn');
+      if (btn) btn.textContent = isLight ? ('🌙 ' + T().toDark) : ('☀️ ' + T().toLight);
+    }
+
+    function applyLanguage(lang) {
+      if (!I18N[lang]) return;
+      currentLang = lang;
+      try { localStorage.setItem('yoyo-lang', lang); } catch (e) {}
+      const t = T();
+      document.documentElement.lang = t.htmlLang;
+      document.title = t.title;
+
+      // Update lang button active states
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        const act = btn.dataset.lang === lang;
+        btn.dataset.active = String(act);
+        btn.classList.toggle('text-[var(--muted-foreground)]', !act);
+      });
+
+      const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      const setHtml = (id, v) => { const el = document.getElementById(id); if (el) el.innerHTML = v; };
+
+      setText('pageTitle', t.title);
+      setText('modeIdeal', t.modeIdeal);
+      setText('modeReal', t.modeReal);
+      setText('resetParams', t.resetParams);
+      updateThemeBtnLabel();
+
+      setText('controlsTitle', t.controlsTitle);
+      const advHidden = document.getElementById('advControlsGrid').classList.contains('hidden');
+      setText('toggleAdvBtn', advHidden ? t.advExpand : t.advCollapse);
+      setText('toggleControlsBtn', t.toggleControls);
+      setText('presetsLabel', t.presetsLabel);
+      setText('presetStd', t.presetStd);
+      setText('presetWide', t.presetWide);
+      setText('presetMini', t.presetMini);
+      setText('presetOversize', t.presetOversize);
+
+      setText('lblD', t.lblD);
+      setText('lblW', t.lblW);
+      setText('lblM', t.lblM);
+      setHtml('lblEk', t.lblEk);
+      setText('lblBearing', t.lblBearing);
+      setText('lblGap', t.lblGap);
+      setText('lblShape', t.lblShape);
+      setText('lblBodyMetal', t.lblBodyMetal);
+      setText('lblRingMetal', t.lblRingMetal);
+      setHtml('lblAir', t.lblAir);
+      setHtml('lblTorque', t.lblTorque);
+      setText('lblVibe', t.lblVibe);
+      setText('schematicHeading', t.schematicHeading);
+      setText('schematicSub', t.schematicSub);
+      setHtml('lblLs', t.lblLs);
+      setText('sectionHeading', t.sectionHeading);
+      setText('sectionSub', t.sectionSub);
+      setText('layerMat', t.layerMat);
+      setText('layerIp', t.layerIp);
+      setText('layerIz', t.layerIz);
+      setText('badgeLeftA', t.badgeA);
+      setText('badgeRightB', t.badgeB);
+      setHtml('criterionReadout', t.criterionHtml);
+      setText('curveHeading', t.curveHeading);
+      setText('curveSubtitle', t.curveSubtitle);
+      setText('metricRpm', t.metricRpm);
+      setText('metricAngmom', t.metricAngmom);
+      setText('radarHeading', t.radarHeading);
+      setText('radarSub', t.radarSub);
+      setText('matrixHeading', t.matrixHeading);
+      setText('matrixSub', t.matrixSub);
+
+      // Rebuild select options preserving current selection
+      const rebuildSelect = (id, entries, curVal) => {
+        const sel = document.getElementById(id);
+        sel.innerHTML = entries.map(([val, lbl]) => `<option value="${val}">${lbl}</option>`).join('');
+        sel.value = curVal;
+      };
+      rebuildSelect('selectBearing', Object.entries(t.bearings).map(([k, v]) => [k, v.opt]), state.bearing);
+      rebuildSelect('selectBodyMetal', Object.entries(t.bodyMetals).map(([k, v]) => [k, v.opt]), state.bodyMetal);
+      rebuildSelect('selectRingMetal', Object.entries(t.ringMetals).map(([k, v]) => [k, v.opt]), state.ringMetal);
+      rebuildSelect('selectA', YOYO_TYPES.map(tp => [tp.id, `${t.models[tp.id].name} (${t.models[tp.id].sub})`]), state.modelA);
+      rebuildSelect('selectB', YOYO_TYPES.map(tp => [tp.id, `${t.models[tp.id].name} (${t.models[tp.id].sub})`]), state.modelB);
+
+      // Insight cards
+      document.getElementById('insightsGrid').innerHTML = t.insights.map(([h, p]) => `
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1.5 shadow-sm">
+          <div class="font-bold text-sm leading-snug">${h}</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">${p}</p>
+        </div>
+      `).join('');
+
+      document.getElementById('valShape').textContent = `${state.shapeExp.toFixed(2)} (${shapeTag(state.shapeExp)})`;
+      if (Object.keys(state.results).length > 0) redrawAll();
+    }
+
+    // =========================================================================
+    // 8. EVENT WIRING
     // =========================================================================
     function initUI() {
-      const selA = document.getElementById('selectA');
-      const selB = document.getElementById('selectB');
-      YOYO_TYPES.forEach(t => {
-        const optA = new Option(`${t.name} (${t.subtitle})`, t.id);
-        const optB = new Option(`${t.name} (${t.subtitle})`, t.id);
-        selA.add(optA);
-        selB.add(optB);
-      });
-      selA.value = state.modelA;
-      selB.value = state.modelB;
-
-      selA.addEventListener('change', e => { state.modelA = e.target.value; redrawAll(); });
-      selB.addEventListener('change', e => { state.modelB = e.target.value; redrawAll(); });
-
-      // Sliders
       const bindSlider = (id, valId, key, fmt) => {
         const el = document.getElementById(id);
         const lbl = document.getElementById(valId);
@@ -1963,7 +2541,7 @@
           updateAndDraw();
         });
       };
-      const shapeTag = v => v < 0.95 ? 'V型直坡' : (v < 1.38 ? 'W型均衡' : 'H型深收腰');
+
       bindSlider('sliderD', 'valD', 'D', v => `${v.toFixed(1)} mm`);
       bindSlider('sliderW', 'valW', 'W', v => `${v.toFixed(1)} mm`);
       bindSlider('sliderM', 'valM', 'M_target', v => `${v.toFixed(1)} g`);
@@ -1983,24 +2561,20 @@
         else updateAndDraw();
       });
 
-      document.getElementById('selectBodyMetal').addEventListener('change', e => {
-        state.bodyMetal = e.target.value;
-        updateAndDraw();
-      });
-      document.getElementById('selectRingMetal').addEventListener('change', e => {
-        state.ringMetal = e.target.value;
-        updateAndDraw();
-      });
+      document.getElementById('selectA').addEventListener('change', e => { state.modelA = e.target.value; redrawAll(); });
+      document.getElementById('selectB').addEventListener('change', e => { state.modelB = e.target.value; redrawAll(); });
+      document.getElementById('selectBearing').addEventListener('change', e => { state.bearing = e.target.value; updateAndDraw(); });
+      document.getElementById('selectBodyMetal').addEventListener('change', e => { state.bodyMetal = e.target.value; updateAndDraw(); });
+      document.getElementById('selectRingMetal').addEventListener('change', e => { state.ringMetal = e.target.value; updateAndDraw(); });
 
-      // Toggle advanced engineering controls
+      // Advanced controls collapse
       const advGrid = document.getElementById('advControlsGrid');
       const advBtn = document.getElementById('toggleAdvBtn');
       advBtn.addEventListener('click', () => {
         const hidden = advGrid.classList.toggle('hidden');
-        advBtn.textContent = hidden ? '展开高级工程参数 ▾' : '收起高级工程参数 ▴';
+        advBtn.textContent = hidden ? T().advExpand : T().advCollapse;
       });
 
-      // Sync all control UI inputs from state
       function syncControlsFromState() {
         document.getElementById('sliderD').value = String(state.D);
         document.getElementById('valD').textContent = `${state.D.toFixed(1)} mm`;
@@ -2027,12 +2601,11 @@
         document.getElementById('selectRingMetal').value = state.ringMetal;
       }
 
-      // Quick scenario presets
       const PRESETS = {
         std:      { D: 56.0, W: 45.0, M_target: 65.0, Ek: 14.0, gap: 4.5, shapeExp: 1.18, bodyMetal: 'al7075', ringMetal: 'ss', airDensity: 1.20, bearing: 'steel_clean' },
         wide:     { D: 56.0, W: 54.0, M_target: 66.0, Ek: 14.0, gap: 4.6, shapeExp: 1.35, bodyMetal: 'al7068', ringMetal: 'ss', airDensity: 1.20, bearing: 'steel_clean' },
         mini:     { D: 46.0, W: 38.0, M_target: 58.0, Ek: 12.0, gap: 4.2, shapeExp: 1.15, bodyMetal: 'al7075', ringMetal: 'ss', airDensity: 1.20, bearing: 'steel_clean' },
-        oversize: { D: 62.0, W: 46.0, M_target: 68.0, Ek: 16.0, gap: 4.6, shapeExp: 1.25, bodyMetal: 'al7075', ringMetal: 'ss', airDensity: 1.20, bearing: 'ceramic'     }
+        oversize: { D: 62.0, W: 46.0, M_target: 68.0, Ek: 16.0, gap: 4.6, shapeExp: 1.25, bodyMetal: 'al7075', ringMetal: 'ss', airDensity: 1.20, bearing: 'ceramic' }
       };
       document.querySelectorAll('.preset-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -2044,21 +2617,12 @@
         });
       });
 
-      // String length slider for soft-support critical speed
-      const sliderLs = document.getElementById('sliderLs');
-      const valLs = document.getElementById('valLs');
-      sliderLs.addEventListener('input', () => {
-        state.Ls = parseFloat(sliderLs.value);
-        valLs.textContent = `${state.Ls.toFixed(2)} m`;
+      document.getElementById('sliderLs').addEventListener('input', e => {
+        state.Ls = parseFloat(e.target.value);
+        document.getElementById('valLs').textContent = `${state.Ls.toFixed(2)} m`;
         drawSchematic();
       });
 
-      document.getElementById('selectBearing').addEventListener('change', e => {
-        state.bearing = e.target.value;
-        updateAndDraw();
-      });
-
-      // Mode buttons
       const setMode = (real) => {
         state.realMode = real;
         document.getElementById('modeIdeal').dataset.active = String(!real);
@@ -2070,7 +2634,6 @@
       document.getElementById('modeIdeal').addEventListener('click', () => setMode(false));
       document.getElementById('modeReal').addEventListener('click', () => setMode(true));
 
-      // Layer buttons
       document.querySelectorAll('.layer-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.layer = btn.dataset.layer;
@@ -2083,7 +2646,6 @@
         });
       });
 
-      // Curve metric buttons
       document.querySelectorAll('.metric-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.curveMetric = btn.dataset.metric;
@@ -2096,34 +2658,23 @@
         });
       });
 
-      // Curve hover interactivity
       const curveCanvas = document.getElementById('curveCanvas');
       curveCanvas.addEventListener('mousemove', e => {
         const rect = curveCanvas.getBoundingClientRect();
         const x = e.clientX - rect.left;
-        const padL = 50, padR = 16;
-        const pw = rect.width - padL - padR;
-        const all = YOYO_TYPES.map(t => state.results[t.id]);
+        const padL = 48, padR = 16, pw = rect.width - padL - padR;
+        const all = YOYO_TYPES.map(tp => state.results[tp.id]);
         const maxT = Math.ceil(Math.max(...all.map(r => r.dyn.sleepTime)) / 50) * 50;
         const frac = (x - padL) / pw;
-        if (frac >= 0 && frac <= 1) {
-          state.hoverTime = frac * maxT;
-        } else {
-          state.hoverTime = null;
-        }
+        state.hoverTime = (frac >= 0 && frac <= 1) ? frac * maxT : null;
         drawCurves();
       });
-      curveCanvas.addEventListener('mouseleave', () => {
-        state.hoverTime = null;
-        drawCurves();
-      });
+      curveCanvas.addEventListener('mouseleave', () => { state.hoverTime = null; drawCurves(); });
 
-      // Mobile controls toggle
       document.getElementById('toggleControlsBtn').addEventListener('click', () => {
         document.getElementById('controlsGrid').classList.toggle('hidden');
       });
 
-      // Reset
       document.getElementById('resetParams').addEventListener('click', () => {
         state.D = 56.0; state.W = 45.0; state.M_target = 65.0; state.Ek = 14.0; state.Ls = 1.10;
         state.gap = 4.5; state.shapeExp = 1.18; state.bodyMetal = 'al7075'; state.ringMetal = 'ss';
@@ -2133,15 +2684,30 @@
         setMode(false);
       });
 
-      // Resize & live theme synchronization
+      // Language switcher
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+      });
+
+      // Working dark/light theme toggle (persisted to localStorage + colorScheme)
+      document.getElementById('toggleThemeBtn').addEventListener('click', () => {
+        const isLight = document.documentElement.classList.toggle('light');
+        document.documentElement.style.colorScheme = isLight ? 'light' : 'dark';
+        try { localStorage.setItem('yoyo-theme', isLight ? 'light' : 'dark'); } catch (e) {}
+        updateThemeBtnLabel();
+        redrawAll();
+      });
+
       let resizeTimer = null;
       window.addEventListener('resize', () => {
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(redrawAll, 80);
       });
-      window.addEventListener('themechange', redrawAll);
 
-      updateAndDraw();
+      // Initial render in active language & saved theme
+      applyLanguage(currentLang);
+      recomputeAll();
+      redrawAll();
     }
 
     initUI();
