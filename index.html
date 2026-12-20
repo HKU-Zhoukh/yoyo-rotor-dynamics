@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="light">
+<html lang="en" class="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>悠悠球非线性空转动力学求解器</title>
+  <title>Yo-Yo Nonlinear Spin Dynamics Solver</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     (function () {
@@ -122,7 +122,7 @@
     <header class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
       <div class="min-w-0">
         <h1 id="pageTitle" class="text-lg sm:text-xl font-bold tracking-tight">
-          悠悠球非线性空转动力学求解器
+          Yo-Yo Nonlinear Spin Dynamics Solver
         </h1>
       </div>
       <div class="flex flex-wrap items-center gap-2">
@@ -135,8 +135,8 @@
         <button id="resetParams" class="px-2.5 py-1.5 text-xs rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] transition-colors font-medium"></button>
         <!-- Language Switcher -->
         <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--card)] p-0.5 text-xs" role="group" aria-label="Language">
-          <button data-lang="zh" class="lang-btn px-2 py-1 rounded-md font-medium transition-colors" data-active="true">中文</button>
-          <button data-lang="en" class="lang-btn px-2 py-1 rounded-md font-medium transition-colors text-[var(--muted-foreground)]" data-active="false">EN</button>
+          <button data-lang="en" class="lang-btn px-2 py-1 rounded-md font-medium transition-colors" data-active="true">EN</button>
+          <button data-lang="zh" class="lang-btn px-2 py-1 rounded-md font-medium transition-colors text-[var(--muted-foreground)]" data-active="false">中文</button>
           <button data-lang="ja" class="lang-btn px-2 py-1 rounded-md font-medium transition-colors text-[var(--muted-foreground)]" data-active="false">日本語</button>
           <button data-lang="ko" class="lang-btn px-2 py-1 rounded-md font-medium transition-colors text-[var(--muted-foreground)]" data-active="false">한국어</button>
         </div>
@@ -990,7 +990,7 @@
         const s = localStorage.getItem('yoyo-lang');
         if (s && I18N[s]) return s;
       } catch (e) {}
-      return 'zh';
+      return 'en';
     }
 
     let currentLang = getSavedLang();
@@ -1660,7 +1660,7 @@
       const boxTitleCol   = isLight ? '#1e3a8a' : '#dbeafe';
       const boxTextCol    = isLight ? '#1d4ed8' : '#93c5fd';
       const guideStroke   = isLight ? '#94a3b8' : '#64748b';
-      const badgeFill     = isLight ? '#ffffff' : 'rgba(19, 28, 49, 0.92)';
+      const badgeFill     = isLight ? '#ffffff' : '#131c31';
 
       // Clean spacious geometry inside viewBox 0 0 1120 444
       const cx = 445;
