@@ -92,10 +92,20 @@
       accent-color: var(--primary);
       cursor: pointer;
     }
-    .tab-btn[data-active="true"] {
-      background-color: var(--primary);
-      color: var(--primary-foreground);
-      border-color: var(--primary);
+    .tab-btn[data-active="true"],
+    .tab-btn[data-active="true"]:hover,
+    .profile-btn[data-active="true"],
+    .profile-btn[data-active="true"]:hover {
+      background-color: var(--primary) !important;
+      color: var(--primary-foreground) !important;
+      border-color: var(--primary) !important;
+    }
+    .profile-btn[data-active="true"] .profile-icon {
+      opacity: 1;
+    }
+    .profile-icon {
+      opacity: 0.78;
+      flex-shrink: 0;
     }
     .lang-btn[data-active="true"] {
       background-color: var(--primary);
@@ -185,6 +195,51 @@
         <button data-preset="wide" id="presetWide" class="preset-btn px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] transition-colors"></button>
         <button data-preset="mini" id="presetMini" class="preset-btn px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] transition-colors"></button>
         <button data-preset="oversize" id="presetOversize" class="preset-btn px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] transition-colors"></button>
+      </div>
+
+      <!-- Cross-Section Profile Selector (5 Iconic Yo-Yo Shapes) -->
+      <div class="flex flex-wrap items-center gap-1.5 text-xs">
+        <span id="profileLabel" class="text-[var(--muted-foreground)] shrink-0"></span>
+        <button data-profile="o_organic" id="profO" data-active="false" class="profile-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] transition-colors font-medium">
+          <svg class="profile-icon w-6 h-4" viewBox="0 0 34 22" aria-hidden="true">
+            <rect x="14.5" y="9" width="5" height="4" rx="0.8" fill="currentColor" opacity="0.4" />
+            <path d="M14.5 11 L14.5 7 C14.5 3.8 10 2.2 6.5 2.4 C3.2 2.6 2.2 5.2 2.2 11 C2.2 16.8 3.2 19.4 6.5 19.6 C10 19.8 14.5 18.2 14.5 15 Z" fill="currentColor" />
+            <path d="M19.5 11 L19.5 7 C19.5 3.8 24 2.2 27.5 2.4 C30.8 2.6 31.8 5.2 31.8 11 C31.8 16.8 30.8 19.4 27.5 19.6 C24 19.8 19.5 18.2 19.5 15 Z" fill="currentColor" />
+          </svg>
+          <span class="profile-label"></span>
+        </button>
+        <button data-profile="v_sharp" id="profV" data-active="false" class="profile-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] transition-colors font-medium">
+          <svg class="profile-icon w-6 h-4" viewBox="0 0 34 22" aria-hidden="true">
+            <rect x="14.5" y="9" width="5" height="4" rx="0.8" fill="currentColor" opacity="0.4" />
+            <path d="M14.8 9.2 L7.2 2.4 L2.6 2.4 L2.6 19.6 L7.2 19.6 L14.8 12.8 Z" fill="currentColor" />
+            <path d="M19.2 9.2 L26.8 2.4 L31.4 2.4 L31.4 19.6 L26.8 19.6 L19.2 12.8 Z" fill="currentColor" />
+          </svg>
+          <span class="profile-label"></span>
+        </button>
+        <button data-profile="w_classic" id="profW" data-active="true" class="profile-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] transition-colors font-medium">
+          <svg class="profile-icon w-6 h-4" viewBox="0 0 34 22" aria-hidden="true">
+            <rect x="14.5" y="9" width="5" height="4" rx="0.8" fill="currentColor" opacity="0.4" />
+            <path d="M14.8 8.8 Q12.8 5.2 8.2 2.6 L3.6 2.6 Q2.4 2.6 2.4 4.2 L2.4 17.8 Q2.4 19.4 3.6 19.4 L8.2 19.4 Q12.8 16.8 14.8 13.2 Z" fill="currentColor" />
+            <path d="M19.2 8.8 Q21.2 5.2 25.8 2.6 L30.4 2.6 Q31.6 2.6 31.6 4.2 L31.6 17.8 Q31.6 19.4 30.4 19.4 L25.8 19.4 Q21.2 16.8 19.2 13.2 Z" fill="currentColor" />
+          </svg>
+          <span class="profile-label"></span>
+        </button>
+        <button data-profile="h_stepped" id="profH" data-active="false" class="profile-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] transition-colors font-medium">
+          <svg class="profile-icon w-6 h-4" viewBox="0 0 34 22" aria-hidden="true">
+            <rect x="14.5" y="9" width="5" height="4" rx="0.8" fill="currentColor" opacity="0.4" />
+            <path d="M14.8 8.8 L11.8 6.8 L11.2 4.0 L7.6 2.4 L3.0 2.4 L3.0 19.6 L7.6 19.6 L11.2 18.0 L11.8 15.2 L14.8 13.2 Z" fill="currentColor" />
+            <path d="M19.2 8.8 L22.2 6.8 L22.8 4.0 L26.4 2.4 L31.0 2.4 L31.0 19.6 L26.4 19.6 L22.8 18.0 L22.2 15.2 L19.2 13.2 Z" fill="currentColor" />
+          </svg>
+          <span class="profile-label"></span>
+        </button>
+        <button data-profile="wide_wing" id="profWide" data-active="false" class="profile-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] transition-colors font-medium">
+          <svg class="profile-icon w-6 h-4" viewBox="0 0 34 22" aria-hidden="true">
+            <rect x="14.5" y="9" width="5" height="4" rx="0.8" fill="currentColor" opacity="0.4" />
+            <path d="M15.0 9.6 L10.2 6.8 L8.4 4.8 L5.2 2.4 L2.2 2.4 L2.2 19.6 L5.2 19.6 L8.4 17.2 L10.2 15.2 L15.0 12.4 Z" fill="currentColor" />
+            <path d="M19.0 9.6 L23.8 6.8 L25.6 4.8 L28.8 2.4 L31.8 2.4 L31.8 19.6 L28.8 19.6 L25.6 17.2 L23.8 15.2 L19.0 12.4 Z" fill="currentColor" />
+          </svg>
+          <span class="profile-label"></span>
+        </button>
       </div>
 
       <!-- Primary Controls -->
@@ -428,6 +483,14 @@
         advCollapse: '收起高级工程参数 ▴',
         toggleControls: '收起/展开',
         presetsLabel: '快捷实验预设:',
+        profileLabel: '球型横截面:',
+        profiles: {
+          o_organic: { name: 'O型 · 高墙圆润', short: 'O型圆润', tip: '2000–2008 窄体精密期：高墙微弧圆润蝶形（代表：Freehand Zero、888、Dark Magic）' },
+          v_sharp:   { name: 'V型 · 低墙直坡', short: 'V型直坡', tip: '2008–2016 黄金均衡期：低墙锐利直坡漏斗（代表：Sleipnir、Draupnir）' },
+          w_classic: { name: 'W型 · 经典均衡', short: 'W型经典', tip: '2010–2021 经典宽口均衡 W 型 · 默认基准（代表：Shutter、Krown）' },
+          h_stepped: { name: 'H型 · 深收腰', short: 'H型深收腰', tip: '2016–2022 宽体拐点期：深收腰凹槽 + 厚重外缘（代表：Edge Beyond、Galaxy Diver）' },
+          wide_wing: { name: '宽翼 · 超宽阶梯', short: '宽翼阶梯', tip: '2022–2026 超宽军备期：几乎抹平高墙的极限大开口宽翼（代表：大荒野 7075、Miracle、Super Scintillator）' }
+        },
         presetStd: '标准竞技 (56×45 / 65g)',
         presetWide: '超宽 (56×54 / 66g)',
         presetMini: '小直径 (46×38 / 58g)',
@@ -438,7 +501,7 @@
         lblEk: '发球转动能 E<sub>k</sub>',
         lblBearing: '轴承支承摩擦等级',
         lblGap: '中缝宽度 G',
-        lblShape: '球型坡度 (V → W/H)',
+        lblShape: '轮廓坡度微调',
         lblBodyMetal: '金属主体材质',
         lblRingMetal: '镶环配重材质',
         lblAir: '空气密度 ρ<sub>air</sub>',
@@ -596,6 +659,14 @@
         advCollapse: 'Hide Advanced ▴',
         toggleControls: 'Controls',
         presetsLabel: 'Presets:',
+        profileLabel: 'Cross-Section:',
+        profiles: {
+          o_organic: { name: 'O-Shape', short: 'O-Organic', tip: '2000–2008 High-wall rounded organic butterfly (e.g., Freehand Zero, 888, Dark Magic)' },
+          v_sharp:   { name: 'V-Shape', short: 'Sharp V', tip: '2008–2016 Low-wall straight conical V profile (e.g., Sleipnir, Draupnir)' },
+          w_classic: { name: 'W-Shape (Std)', short: 'W-Classic', tip: '2010–2021 Classic balanced W profile · default baseline (e.g., Shutter, Krown)' },
+          h_stepped: { name: 'H-Shape', short: 'Deep H', tip: '2016–2022 Recessed concave waist + chunky high-radius rim (e.g., Edge Beyond, Galaxy Diver)' },
+          wide_wing: { name: 'Wide Wing', short: 'Wide Wing', tip: '2022–2026 Ultra-low wall + wide dual-stepped funnel (e.g., Wilderness 7075, Miracle, Super Scintillator)' }
+        },
         presetStd: 'Standard (56×45 / 65g)',
         presetWide: 'Wide (56×54 / 66g)',
         presetMini: 'Small Dia (46×38 / 58g)',
@@ -606,7 +677,7 @@
         lblEk: 'Throw Energy E<sub>k</sub>',
         lblBearing: 'Bearing Friction Class',
         lblGap: 'Gap Width G',
-        lblShape: 'Catch Profile (V → W/H)',
+        lblShape: 'Profile Slope Fine-Tune',
         lblBodyMetal: 'Metal Body Alloy',
         lblRingMetal: 'Weight Ring Alloy',
         lblAir: 'Air Density ρ<sub>air</sub>',
@@ -764,6 +835,14 @@
         advCollapse: '詳細を閉じる ▴',
         toggleControls: '表示切替',
         presetsLabel: 'プリセット:',
+        profileLabel: '断面形状:',
+        profiles: {
+          o_organic: { name: 'O型・高壁ラウンド', short: 'O型', tip: '2000–2008 高壁オーガニック曲面（例：Freehand Zero / 888 / Dark Magic）' },
+          v_sharp:   { name: 'V型・ストレート', short: 'V型', tip: '2008–2016 低壁シャープV直線スロープ（例：Sleipnir / Draupnir）' },
+          w_classic: { name: 'W型・標準バランス', short: 'W型標準', tip: '2010–2021 定番W型バランス形状・標準基準（例：Shutter / Krown）' },
+          h_stepped: { name: 'H型・深絞り', short: 'H型', tip: '2016–2022 深絞りウエスト＋厚肉リム（例：Edge Beyond / Galaxy Diver）' },
+          wide_wing: { name: 'ワイド翼・多段', short: 'ワイド翼', tip: '2022–2026 極低壁・超ワイド多段ファンネル（例：Wilderness 7075 / Miracle / Super Scintillator）' }
+        },
         presetStd: '標準競技 (56×45 / 65g)',
         presetWide: '超ワイド (56×54 / 66g)',
         presetMini: '小径 (46×38 / 58g)',
@@ -774,7 +853,7 @@
         lblEk: '投入エネルギー E<sub>k</sub>',
         lblBearing: 'ベアリング摩擦等級',
         lblGap: 'ギャップ幅 G',
-        lblShape: '形状勾配 (V → W/H)',
+        lblShape: '断面勾配の微調整',
         lblBodyMetal: '金属ボディ材質',
         lblRingMetal: 'ウエイトリム材質',
         lblAir: '空気密度 ρ<sub>air</sub>',
@@ -932,6 +1011,14 @@
         advCollapse: '고급 설정 접기 ▴',
         toggleControls: '설정 토글',
         presetsLabel: '프리셋:',
+        profileLabel: '단면 형상:',
+        profiles: {
+          o_organic: { name: 'O형 · 하이월 라운드', short: 'O형', tip: '2000–2008 하이월 오가닉 곡면 (예: Freehand Zero, 888, Dark Magic)' },
+          v_sharp:   { name: 'V형 · 직선 사면', short: 'V형', tip: '2008–2016 로우월 샤프 V (예: Sleipnir, Draupnir)' },
+          w_classic: { name: 'W형 · 클래식 표준', short: 'W형 표준', tip: '2010–2021 밸런스 W형 기본 기준 (예: Shutter, Krown)' },
+          h_stepped: { name: 'H형 · 딥 웨이스트', short: 'H형', tip: '2016–2022 깊은 허리 컷 + 두꺼운 림 (예: Edge Beyond, Galaxy Diver)' },
+          wide_wing: { name: '와이드 윙 · 다단', short: '와이드 윙', tip: '2022–2026 초저벽 광폭 다단 윙 (예: Wilderness 7075, Miracle, Super Scintillator)' }
+        },
         presetStd: '표준 경기 (56×45 / 65g)',
         presetWide: '초광폭 (56×54 / 66g)',
         presetMini: '소직경 (46×38 / 58g)',
@@ -942,7 +1029,7 @@
         lblEk: '투척 에너지 E<sub>k</sub>',
         lblBearing: '베어링 마찰 등급',
         lblGap: '갭 폭 G',
-        lblShape: '형태 구배 (V → W/H)',
+        lblShape: '단면 기울기 미세조정',
         lblBodyMetal: '금속 바디 재질',
         lblRingMetal: '웨이트 림 재질',
         lblAir: '공기 밀도 ρ<sub>air</sub>',
@@ -1176,6 +1263,16 @@
       steel_lubed: { M0: 4.50e-5, c1: 9.8e-8, aeroScale: 1.04 }
     };
 
+    // 5 authentic yo-yo cross-section profiles matching evolutionary generations (O -> V -> W -> H -> Wide Wing)
+    // w_classic keeps midWallMul = 1.00, rimBandMul = 1.00, aeroMul = 1.00 for exact baseline continuity
+    const PROFILE_DEFS = {
+      o_organic: { defaultExp: 1.45, midWallMul: 1.20, rimBandMul: 0.90, aeroMul: 0.96, agilityBonus:  6 },
+      v_sharp:   { defaultExp: 0.94, midWallMul: 0.86, rimBandMul: 1.04, aeroMul: 1.01, agilityBonus:  2 },
+      w_classic: { defaultExp: 1.18, midWallMul: 1.00, rimBandMul: 1.00, aeroMul: 1.00, agilityBonus:  0 },
+      h_stepped: { defaultExp: 1.42, midWallMul: 0.78, rimBandMul: 1.16, aeroMul: 1.03, agilityBonus: -3 },
+      wide_wing: { defaultExp: 0.82, midWallMul: 0.84, rimBandMul: 1.06, aeroMul: 1.04, agilityBonus: -2 }
+    };
+
     // =========================================================================
     // 2. APPLICATION STATE
     // =========================================================================
@@ -1186,6 +1283,7 @@
       Ek: 14.0,
       Ls: 1.10,
       gap: 4.5,
+      profile: 'w_classic',
       shapeExp: 1.18,
       bodyMetal: 'al7075',
       ringMetal: 'ss',
@@ -1211,26 +1309,106 @@
     const NR = 112;
     const NZ = 90;
 
-    // Inner butterfly catch-zone profile z_inner(r) (parameterized by gap & shapeExp)
+    function getProfileRimCornerR(profile, R, Zmax) {
+      if (profile === 'o_organic') return Math.min(4.8, R * 0.18, Math.max(2.8, Zmax * 0.25));
+      if (profile === 'v_sharp')   return Math.min(1.3, R * 0.055, Zmax * 0.09);
+      if (profile === 'h_stepped') return Math.min(1.8, R * 0.075, Zmax * 0.12);
+      if (profile === 'wide_wing') return Math.min(1.6, R * 0.065, Zmax * 0.11);
+      return 2.2; // w_classic exact baseline
+    }
+
+    // Inner butterfly catch-zone profile z_inner(r) across 5 distinct cross-section families
     function getInnerCatchZ(r, R, Zmax) {
       const gapHalf = state.gap * 0.5;
-      const rPadEnd = Math.min(9.4, R * 0.40);
-      const zRimBottom = Math.max(gapHalf + 3.0, Zmax * 0.48);
+      const prof = state.profile;
+
+      // 1. Classic W-Shape: exact backward-compatible baseline
+      if (prof === 'w_classic') {
+        const rPadEnd = Math.min(9.4, R * 0.40);
+        const zRimBottom = Math.max(gapHalf + 3.0, Zmax * 0.48);
+        if (r <= rPadEnd) return gapHalf;
+        if (r >= R) return Math.min(Zmax - 1.5, zRimBottom + 2.0);
+        const rCornerStart = Math.max(rPadEnd + 2.0, R - 2.2);
+        if (r <= rCornerStart) {
+          const u = (r - rPadEnd) / (rCornerStart - rPadEnd);
+          return gapHalf + (zRimBottom - gapHalf) * Math.pow(u, state.shapeExp);
+        } else {
+          const b = (r - rCornerStart) / (R - rCornerStart);
+          return Math.min(Zmax - 1.5, zRimBottom + 2.0 * (1 - Math.sqrt(Math.max(0, 1 - b * b))));
+        }
+      }
+
+      const rimCornerR = getProfileRimCornerR(prof, R, Zmax);
+      const zTipMax = Zmax - rimCornerR - 0.55;
+
+      // 2. Organic O-Shape: high response wall + smooth convex organic butterfly arc + rounded outer rim
+      if (prof === 'o_organic') {
+        const rPadEnd = Math.min(11.6, R * 0.42);
+        const zTip = Math.min(zTipMax, Math.max(gapHalf + 4.0, Zmax * 0.54));
+        if (r <= rPadEnd) return gapHalf;
+        if (r >= R) return zTip;
+        const u = (r - rPadEnd) / (R - rPadEnd);
+        const effExp = Math.max(0.85, state.shapeExp);
+        const arcBlend = 0.62 * Math.pow(u, effExp) + 0.38 * (1 - Math.sqrt(Math.max(0, 1 - u * u)));
+        return gapHalf + (zTip - gapHalf) * arcBlend;
+      }
+
+      // 3. Sharp V-Shape: low response wall + crisp straight conical slope + sharp outer corner
+      if (prof === 'v_sharp') {
+        const rPadEnd = Math.min(8.4, R * 0.34);
+        const zRimBottom = Math.min(zTipMax - 1.2, Math.max(gapHalf + 3.5, Zmax * 0.54));
+        if (r <= rPadEnd) return gapHalf;
+        if (r >= R) return Math.min(zTipMax, zRimBottom + 1.2);
+        const rCornerStart = Math.max(rPadEnd + 2.0, R - 1.4);
+        if (r <= rCornerStart) {
+          const u = (r - rPadEnd) / (rCornerStart - rPadEnd);
+          return gapHalf + (zRimBottom - gapHalf) * Math.pow(u, Math.max(0.65, state.shapeExp));
+        } else {
+          const b = (r - rCornerStart) / (R - rCornerStart);
+          return Math.min(zTipMax, zRimBottom + 1.2 * (1 - Math.sqrt(Math.max(0, 1 - b * b))));
+        }
+      }
+
+      // 4. Deep-Waist H-Shape: low wall + initial flare -> deep recessed concave waist -> chunky high-radius rim wing
+      if (prof === 'h_stepped') {
+        const rPadEnd = Math.min(8.8, R * 0.36);
+        const zRimBottom = Math.min(zTipMax - 2.0, Math.max(gapHalf + 3.0, Zmax * 0.45));
+        if (r <= rPadEnd) return gapHalf;
+        if (r >= R) return Math.min(zTipMax, zRimBottom + 2.0);
+        const rCornerStart = Math.max(rPadEnd + 2.0, R - 2.0);
+        if (r <= rCornerStart) {
+          const u = (r - rPadEnd) / (rCornerStart - rPadEnd);
+          const effExp = Math.max(0.95, state.shapeExp);
+          const base = Math.pow(u, effExp);
+          const hWave = 0.085 * Math.sin(2 * Math.PI * u) * (1 - 0.35 * u);
+          return gapHalf + (zRimBottom - gapHalf) * Math.max(0, Math.min(1, base + hWave));
+        } else {
+          const b = (r - rCornerStart) / (R - rCornerStart);
+          return Math.min(zTipMax, zRimBottom + 2.0 * (1 - Math.sqrt(Math.max(0, 1 - b * b))));
+        }
+      }
+
+      // 5. Wide Stepped Wing (2022–2026 ultra-wide): ultra-low flushed wall + extreme wide dual-stepped catch funnel
+      const rPadEnd = Math.min(7.5, R * 0.29);
+      const zRimBottom = Math.min(zTipMax - 1.5, Math.max(gapHalf + 4.2, Zmax * 0.59));
       if (r <= rPadEnd) return gapHalf;
-      if (r >= R) return Math.min(Zmax - 1.5, zRimBottom + 2.0);
-      const rCornerStart = Math.max(rPadEnd + 2.0, R - 2.2);
+      if (r >= R) return Math.min(zTipMax, zRimBottom + 1.5);
+      const rCornerStart = Math.max(rPadEnd + 2.0, R - 1.7);
       if (r <= rCornerStart) {
         const u = (r - rPadEnd) / (rCornerStart - rPadEnd);
-        return gapHalf + (zRimBottom - gapHalf) * Math.pow(u, state.shapeExp);
+        const effExp = Math.max(0.55, Math.min(1.40, state.shapeExp * 0.88));
+        const uPow = Math.pow(u, effExp);
+        const stepWave = 0.068 * Math.sin(2 * Math.PI * Math.pow(u, 1.12));
+        return gapHalf + (zRimBottom - gapHalf) * Math.max(0, Math.min(1, uPow + stepWave));
       } else {
         const b = (r - rCornerStart) / (R - rCornerStart);
-        return Math.min(Zmax - 1.5, zRimBottom + 2.0 * (1 - Math.sqrt(Math.max(0, 1 - b * b))));
+        return Math.min(zTipMax, zRimBottom + 1.5 * (1 - Math.sqrt(Math.max(0, 1 - b * b))));
       }
     }
 
     // Outer cap/rim envelope limit (maximum allowed z at radius r)
     function getOuterEnvelopeZ(r, R, Zmax) {
-      const rimCornerR = 2.2;
+      const rimCornerR = getProfileRimCornerR(state.profile, R, Zmax);
       if (r > R - rimCornerR) {
         const dx = r - (R - rimCornerR);
         const dy = Math.sqrt(Math.max(0, rimCornerR * rimCornerR - dx * dx));
@@ -1252,6 +1430,10 @@
       const zEnv = getOuterEnvelopeZ(r, R, Zmax);
       if (z < zIn || z > zEnv || r > R) return 0;
 
+      const profDef = PROFILE_DEFS[state.profile] || PROFILE_DEFS.w_classic;
+      const midWallMul = profDef.midWallMul;
+      const rimBandMul = profDef.rimBandMul;
+
       const isPlastic = type.bodyMat === 'POM';
       const metalWallFac = BODY_METAL_PRESETS[state.bodyMetal].wallFactor;
       const ringRhoCur = RING_METAL_PRESETS[state.ringMetal].rho;
@@ -1266,12 +1448,16 @@
         return 2;
       }
 
+      // Profile-aware mid-wall scaling (1.00 on w_classic -> exact baseline continuity)
+      const bodyWallFac = metalWallFac * (0.55 + 0.45 * midWallMul);
+      const pomWallFac = 0.65 + 0.35 * midWallMul;
+
       // 2. Ring zone definitions (adaptive to selected ring alloy: SS / Brass / Ti / Tungsten)
       if (type.ringType === 'tri') {
         const pcWallR = 1.35;
         const pcTopT  = 1.35;
         const ringOuterR = R - pcWallR;
-        const ringRadialW = 2.55 * ringVolScale * Math.pow(scale, 0.58);
+        const ringRadialW = 2.55 * rimBandMul * ringVolScale * Math.pow(scale, 0.58);
         const ringInnerR = Math.max(hubOuterR + 1.5, ringOuterR - ringRadialW);
         const zRingBottom = zIn + 0.85 * metalWallFac;
         const ringAxialH = 5.4 * ringVolScale * Math.pow(scale, 0.55);
@@ -1286,12 +1472,12 @@
         if (r >= ringOuterR - 2.0 && r <= R && z >= zEnv - pcTopT && z <= zEnv) {
           return 4;
         }
-        if (r <= ringOuterR && z <= zIn + 1.05 * metalWallFac) return 2;
+        if (r <= ringOuterR && z <= zIn + 1.05 * bodyWallFac) return 2;
         return 0;
       } else if (type.ringType === 'inner') {
         const outerShellT = isPlastic ? 2.0 : 1.45 * metalWallFac;
         const ringOuterR = R - outerShellT;
-        const ringRadialW = (isPlastic ? 3.8 : 2.9) * ringVolScale * Math.pow(scale, 0.58);
+        const ringRadialW = (isPlastic ? 3.8 : 2.9) * rimBandMul * ringVolScale * Math.pow(scale, 0.58);
         const ringInnerR = Math.max(hubOuterR + 1.5, ringOuterR - ringRadialW);
         const zRingBottom = zIn + (isPlastic ? 1.45 : 0.95 * metalWallFac);
         const ringAxialH = (isPlastic ? 6.6 : 5.0) * ringVolScale * Math.pow(scale, 0.55);
@@ -1301,7 +1487,7 @@
           return 3;
         }
       } else if (type.ringType === 'outer') {
-        const ringRadialW = (isPlastic ? 3.4 : 2.6) * ringVolScale * Math.pow(scale, 0.55);
+        const ringRadialW = (isPlastic ? 3.4 : 2.6) * rimBandMul * ringVolScale * Math.pow(scale, 0.55);
         const ringInnerR = Math.max(hubOuterR + 2.0, R - ringRadialW);
         const ringAxialH = (isPlastic ? 8.2 : 6.4) * ringVolScale * Math.pow(scale, 0.55);
         const zRingBottom = Math.max(zIn + 0.35, zEnv - ringAxialH);
@@ -1315,9 +1501,9 @@
 
       // 3. Body profile (Aluminum/Magnesium or CNC POM)
       if (type.id === 'mono_metal') {
-        const midWall = 2.15 * metalWallFac * Math.pow(scale, 0.35);
+        const midWall = 2.15 * metalWallFac * midWallMul * Math.pow(scale, 0.35);
         if (z <= zIn + midWall) return 2;
-        const rimInnerR = Math.max(hubOuterR + 0.5, R - 7.4 * Math.pow(scale, 0.72));
+        const rimInnerR = Math.max(hubOuterR + 0.5, R - 7.4 * rimBandMul * Math.pow(scale, 0.72));
         const rimTopZ = Math.min(zEnv, zIn + 3.0 + 6.8 * Math.pow(scale, 0.65));
         if (r >= rimInnerR && z <= rimTopZ) return 2;
         if (r >= R - 2.6 * Math.pow(scale, 0.4) && z <= zEnv) return 2;
@@ -1325,29 +1511,29 @@
       }
 
       if (type.id === 'cnc_plastic') {
-        const midWall = 3.6 * Math.pow(scale, 0.75);
+        const midWall = 3.6 * pomWallFac * Math.pow(scale, 0.75);
         if (z <= zIn + midWall) return 2;
-        const rimInnerR = Math.max(hubOuterR, R - 9.8 * Math.pow(scale, 0.85));
+        const rimInnerR = Math.max(hubOuterR, R - 9.8 * rimBandMul * Math.pow(scale, 0.85));
         if (r >= rimInnerR && z <= zEnv) return 2;
         return 0;
       }
 
       if (type.id === 'metal_inner') {
-        if (z <= zIn + 1.25 * metalWallFac) return 2;
+        if (z <= zIn + 1.25 * bodyWallFac) return 2;
         if (r >= R - 1.5 * metalWallFac && z <= zEnv) return 2;
         if (r >= R - 3.6 && z >= zEnv - 1.3 * metalWallFac && z <= zEnv) return 2;
         return 0;
       }
 
       if (type.id === 'metal_outer') {
-        if (z <= zIn + 1.25 * metalWallFac) return 2;
-        if (r >= R - 6.8 && z <= zIn + 2.2 * metalWallFac) return 2;
+        if (z <= zIn + 1.25 * bodyWallFac) return 2;
+        if (r >= R - 6.8 && z <= zIn + 2.2 * bodyWallFac) return 2;
         return 0;
       }
 
       if (type.id === 'plastic_inner') {
         // Light POM skeleton (~2.0mm structural wall) + protective outer plastic shell around inner SS ring
-        if (z <= zIn + 2.0) return 2;
+        if (z <= zIn + 2.0 * pomWallFac) return 2;
         if (r >= R - 2.05 && z <= zEnv) return 2;
         if (r >= R - 4.2 && z >= zEnv - 1.5 && z <= zEnv) return 2;
         return 0;
@@ -1355,8 +1541,8 @@
 
       if (type.id === 'plastic_outer') {
         // Light POM skeleton (~1.85mm structural wall) supporting massive outer SS ring
-        if (z <= zIn + 1.85) return 2;
-        if (r >= R - 6.2 && z <= zIn + 2.5) return 2;
+        if (z <= zIn + 1.85 * pomWallFac) return 2;
+        if (r >= R - 6.2 && z <= zIn + 2.5 * pomWallFac) return 2;
         return 0;
       }
 
@@ -1522,9 +1708,10 @@
       const precessionRad = M_disturb / (Ip_SI * w0);
       const precessionDeg = precessionRad * (180 / Math.PI);
 
-      // Aerodynamic drag torque coefficient scaling with airDensity * R^5
+      // Aerodynamic drag torque coefficient scaling with airDensity * R^5 and cross-section profile
       const rhoAir = state.airDensity;
-      const c2 = 0.0044 * rhoAir * Math.pow(R_m, 5) * type.aeroFactor * bearing.aeroScale;
+      const profAero = (PROFILE_DEFS[state.profile] || PROFILE_DEFS.w_classic).aeroMul;
+      const c2 = 0.0044 * rhoAir * Math.pow(R_m, 5) * type.aeroFactor * profAero * bearing.aeroScale;
 
       // Real-world disturbance / imbalance penalty scaled by user severity slider
       const vibeBoost = realMode ? (type.vibeLossFactor * state.vibeScale) : 0;
@@ -1578,7 +1765,7 @@
     function recomputeAll() {
       const R = state.D * 0.5;
       const Zmax = state.W * 0.5;
-      const geomKey = `${state.D}_${state.W}_${state.M_target}_${state.gap}_${state.shapeExp}_${state.bodyMetal}_${state.ringMetal}`;
+      const geomKey = `${state.D}_${state.W}_${state.M_target}_${state.gap}_${state.profile}_${state.shapeExp}_${state.bodyMetal}_${state.ringMetal}`;
       const needGeom = geomKey !== cachedGeomKey;
 
       YOYO_TYPES.forEach(type => {
@@ -1610,9 +1797,10 @@
         const sleepScore = norm(item.dyn.sleepTime, minSleep, maxSleep);
         const gyroScore = norm(item.dyn.L0_mNms, minL0, maxL0);
         const ratioScore = norm(item.geom.ratio, minRatio, maxRatio);
-        // Agility inversely correlates with excessive Ip + favors lower rim lock-in
+        // Agility inversely correlates with excessive Ip + reflects cross-section profile feel
+        const profAgility = (PROFILE_DEFS[state.profile] || PROFILE_DEFS.w_classic).agilityBonus;
         const agilityPenalty = ((item.geom.Ip - minIp) / Math.max(1, maxIp - minIp)) * 22;
-        const agilityScore = Math.max(35, Math.min(98, item.type.agilityBase - agilityPenalty * 0.45));
+        const agilityScore = Math.max(35, Math.min(98, item.type.agilityBase + profAgility - agilityPenalty * 0.45));
         const balanceScore = state.realMode
           ? Math.max(25, item.type.balanceRobust - item.type.vibeLossFactor * 38)
           : item.type.balanceRobust;
@@ -1771,8 +1959,9 @@
         else if (!hasMetalBody && hasRing) matSummary = `CNC POM + ${rm.name}`;
         else matSummary = `${bm.name} + ${rm.name}`;
         const mName = t.models[activeType.id].short;
-        hintEl.innerHTML = `<span class="w-2 h-2 rounded-full shrink-0" style="background:${C.series[activeType.id]}"></span><span class="font-semibold text-[var(--foreground)] shrink-0">${mName}</span><span class="truncate">· ${matSummary} · ${airDesc}</span>`;
-        hintEl.title = `${t.models[activeType.id].name} · ${matSummary} · ${airDesc}`;
+        const pName = t.profiles[state.profile].short;
+        hintEl.innerHTML = `<span class="w-2 h-2 rounded-full shrink-0" style="background:${C.series[activeType.id]}"></span><span class="font-semibold text-[var(--foreground)] shrink-0">${mName}</span><span class="truncate">· ${pName} · ${matSummary} · ${airDesc}</span>`;
+        hintEl.title = `${t.models[activeType.id].name} · ${t.profiles[state.profile].name} · ${matSummary} · ${airDesc}`;
       }
     }
 
@@ -1818,7 +2007,8 @@
       const superRatio = dyn.rpm0 / rpmCr;
       const R = state.D * 0.5;
       const Zmax = state.W * 0.5;
-      const windageRel = Math.pow(R / 28.0, 5) * (state.airDensity / 1.20) * type.aeroFactor;
+      const profDef = PROFILE_DEFS[state.profile] || PROFILE_DEFS.w_classic;
+      const windageRel = Math.pow(R / 28.0, 5) * (state.airDensity / 1.20) * type.aeroFactor * profDef.aeroMul;
       const windageDeltaPct = (windageRel - 1) * 100;
       const stableOk = geom.ratio > 1.0;
       const couplePct = Math.max(0, (geom.Ip - geom.Id) / geom.Ip) * 100;
@@ -1852,53 +2042,72 @@
       const halfH = R * px;
       const halfW = Zmax * px;
       const gapPx = (state.gap * 0.5) * px;
+      const rimCornerR = getProfileRimCornerR(state.profile, R, Zmax);
 
+      // Exact CAD-accurate half silhouette following both getInnerCatchZ(r) and getOuterEnvelopeZ(r)
       function buildButterflyPath(side, outerZLimitPx) {
-        const ptsTop = [], ptsBot = [];
-        const steps = 16;
-        for (let i = 0; i <= steps; i++) {
-          const rMm = 6.2 + (R - 6.2) * (i / steps);
-          const zInMm = getInnerCatchZ(rMm, R, Zmax);
-          const x = cx + side * Math.min(zInMm * px, outerZLimitPx);
-          ptsTop.push([x, cy - rMm * px]);
-          ptsBot.push([x, cy + rMm * px]);
+        const ptsTopIn = [], ptsBotIn = [];
+        const ptsTopOut = [], ptsBotOut = [];
+        const inSteps = 28;
+        const zLimitMm = outerZLimitPx / px;
+        for (let i = 0; i <= inSteps; i++) {
+          const rMm = 6.2 + (R - 6.2) * (i / inSteps);
+          const zInMm = Math.min(getInnerCatchZ(rMm, R, Zmax), zLimitMm);
+          ptsTopIn.push([cx + side * zInMm * px, cy - rMm * px]);
+          ptsBotIn.push([cx + side * zInMm * px, cy + rMm * px]);
         }
-        const xOuter = cx + side * outerZLimitPx;
-        const dParts = [`M ${ptsTop[0][0].toFixed(1)} ${ptsTop[0][1].toFixed(1)}`];
-        ptsTop.forEach(p => dParts.push(`L ${p[0].toFixed(1)} ${p[1].toFixed(1)}`));
-        dParts.push(`L ${xOuter.toFixed(1)} ${(cy - halfH + 3).toFixed(1)}`);
-        dParts.push(`L ${xOuter.toFixed(1)} ${(cy + halfH - 3).toFixed(1)}`);
-        for (let i = ptsBot.length - 1; i >= 0; i--) dParts.push(`L ${ptsBot[i][0].toFixed(1)} ${ptsBot[i][1].toFixed(1)}`);
+        const outSteps = 14;
+        const rCornerStart = Math.max(6.2, R - rimCornerR - 0.5);
+        for (let i = 0; i <= outSteps; i++) {
+          const rMm = R - (R - rCornerStart) * (i / outSteps);
+          const zOutMm = Math.min(getOuterEnvelopeZ(rMm, R, Zmax), zLimitMm);
+          ptsTopOut.push([cx + side * zOutMm * px, cy - rMm * px]);
+          ptsBotOut.push([cx + side * zOutMm * px, cy + rMm * px]);
+        }
+        const dParts = [`M ${ptsTopIn[0][0].toFixed(1)} ${ptsTopIn[0][1].toFixed(1)}`];
+        ptsTopIn.forEach(p => dParts.push(`L ${p[0].toFixed(1)} ${p[1].toFixed(1)}`));
+        ptsTopOut.forEach(p => dParts.push(`L ${p[0].toFixed(1)} ${p[1].toFixed(1)}`));
+        for (let i = ptsBotOut.length - 1; i >= 0; i--) dParts.push(`L ${ptsBotOut[i][0].toFixed(1)} ${ptsBotOut[i][1].toFixed(1)}`);
+        for (let i = ptsBotIn.length - 1; i >= 0; i--) dParts.push(`L ${ptsBotIn[i][0].toFixed(1)} ${ptsBotIn[i][1].toFixed(1)}`);
         dParts.push('Z');
         return dParts.join(' ');
       }
 
+      const fullPathL = buildButterflyPath(-1, halfW);
+      const fullPathR = buildButterflyPath(1, halfW);
       const sc = geom.scale || 1.0;
       const ringRhoCur = RING_METAL_PRESETS[state.ringMetal].rho;
       const ringVolScale = Math.pow(7.93 / ringRhoCur, 0.42);
       const bmCur = t.bodyMetals[state.bodyMetal];
       const rmCur = t.ringMetals[state.ringMetal];
+      const anchorDropY = Math.max(15, rimCornerR * px * 0.95);
       let yoyoShapes = '';
-      let rightWeightAnchor = { x: cx + halfW, y: cy - halfH + 14 };
+      let rightWeightAnchor = { x: cx + halfW, y: cy - halfH + anchorDropY };
       let imbalancePos = { x: cx + halfW - 6, y: cy + halfH * 0.52 };
       let weightTitle = '', weightSub1 = '', weightSub2 = '';
 
       if (type.ringType === 'tri') {
         const pcOuterW = 7.4;
         const ringW = Math.max(6.5, Math.min(16, 5.2 * ringVolScale * Math.pow(sc, 0.52) * 1.55));
-        const ringInsetY = 2.0 * px;
+        const ringInsetY = Math.max(2.0 * px, rimCornerR * px * 0.52);
         const ringH = (halfH - ringInsetY) * 2;
         const ringRightX = cx + halfW - pcOuterW - ringW + 1;
         const ringLeftX = cx - halfW + pcOuterW - 1;
         const pcFill = isLight ? '#f1f5f9' : 'rgba(226, 232, 240, 0.85)';
         const pcStroke = isLight ? '#0891b2' : '#22d3ee';
         yoyoShapes += `
-          <path d="${buildButterflyPath(-1, halfW - pcOuterW + 1)}" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="1.4" />
-          <path d="${buildButterflyPath(1, halfW - pcOuterW + 1)}" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="1.4" />
-          <rect x="${ringLeftX.toFixed(1)}" y="${(cy - halfH + ringInsetY).toFixed(1)}" width="${ringW.toFixed(1)}" height="${ringH.toFixed(1)}" rx="4" fill="${ringFill}" stroke="${ringStroke}" stroke-width="1.5" />
-          <rect x="${ringRightX.toFixed(1)}" y="${(cy - halfH + ringInsetY).toFixed(1)}" width="${ringW.toFixed(1)}" height="${ringH.toFixed(1)}" rx="4" fill="${ringFill}" stroke="${ringStroke}" stroke-width="1.5" />
-          <rect x="${(cx - halfW).toFixed(1)}" y="${(cy - halfH).toFixed(1)}" width="${pcOuterW.toFixed(1)}" height="${(halfH * 2).toFixed(1)}" rx="5" fill="${pcFill}" stroke="${pcStroke}" stroke-width="1.6" />
-          <rect x="${(cx + halfW - pcOuterW).toFixed(1)}" y="${(cy - halfH).toFixed(1)}" width="${pcOuterW.toFixed(1)}" height="${(halfH * 2).toFixed(1)}" rx="5" fill="${pcFill}" stroke="${pcStroke}" stroke-width="1.6" />
+          <g clip-path="url(#schClipL)">
+            <path d="${fullPathL}" fill="${bodyFill}" />
+            <rect x="${ringLeftX.toFixed(1)}" y="${(cy - halfH + ringInsetY).toFixed(1)}" width="${ringW.toFixed(1)}" height="${ringH.toFixed(1)}" rx="3.5" fill="${ringFill}" stroke="${ringStroke}" stroke-width="1.4" />
+            <rect x="${(cx - halfW).toFixed(1)}" y="${(cy - halfH).toFixed(1)}" width="${pcOuterW.toFixed(1)}" height="${(halfH * 2).toFixed(1)}" fill="${pcFill}" stroke="${pcStroke}" stroke-width="1.4" />
+          </g>
+          <g clip-path="url(#schClipR)">
+            <path d="${fullPathR}" fill="${bodyFill}" />
+            <rect x="${ringRightX.toFixed(1)}" y="${(cy - halfH + ringInsetY).toFixed(1)}" width="${ringW.toFixed(1)}" height="${ringH.toFixed(1)}" rx="3.5" fill="${ringFill}" stroke="${ringStroke}" stroke-width="1.4" />
+            <rect x="${(cx + halfW - pcOuterW).toFixed(1)}" y="${(cy - halfH).toFixed(1)}" width="${pcOuterW.toFixed(1)}" height="${(halfH * 2).toFixed(1)}" fill="${pcFill}" stroke="${pcStroke}" stroke-width="1.4" />
+          </g>
+          <path d="${fullPathL}" fill="none" stroke="${pcStroke}" stroke-width="1.5" />
+          <path d="${fullPathR}" fill="none" stroke="${pcStroke}" stroke-width="1.5" />
         `;
         rightWeightAnchor = { x: ringRightX + ringW * 0.7, y: cy - halfH + ringInsetY + 10 };
         imbalancePos = { x: ringRightX + ringW * 0.5, y: cy + halfH * 0.48 };
@@ -1909,14 +2118,19 @@
         weightSub2 = scText.wTri2;
       } else if (type.ringType === 'outer') {
         const ringW = Math.max(7.5, Math.min(20, (isPlastic ? 7.6 : 6.0) * ringVolScale * Math.pow(sc, 0.52) * (px / 2.65) * 1.45));
-        const bodyOuter = halfW - ringW + 2;
         yoyoShapes += `
-          <path d="${buildButterflyPath(-1, bodyOuter)}" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="1.4" />
-          <path d="${buildButterflyPath(1, bodyOuter)}" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="1.4" />
-          <rect x="${(cx - halfW).toFixed(1)}" y="${(cy - halfH).toFixed(1)}" width="${ringW.toFixed(1)}" height="${(halfH * 2).toFixed(1)}" rx="5" fill="${ringFill}" stroke="${ringStroke}" stroke-width="1.6" />
-          <rect x="${(cx + halfW - ringW).toFixed(1)}" y="${(cy - halfH).toFixed(1)}" width="${ringW.toFixed(1)}" height="${(halfH * 2).toFixed(1)}" rx="5" fill="${ringFill}" stroke="${ringStroke}" stroke-width="1.6" />
+          <g clip-path="url(#schClipL)">
+            <path d="${fullPathL}" fill="${bodyFill}" />
+            <rect x="${(cx - halfW).toFixed(1)}" y="${(cy - halfH).toFixed(1)}" width="${ringW.toFixed(1)}" height="${(halfH * 2).toFixed(1)}" fill="${ringFill}" stroke="${ringStroke}" stroke-width="1.4" />
+          </g>
+          <g clip-path="url(#schClipR)">
+            <path d="${fullPathR}" fill="${bodyFill}" />
+            <rect x="${(cx + halfW - ringW).toFixed(1)}" y="${(cy - halfH).toFixed(1)}" width="${ringW.toFixed(1)}" height="${(halfH * 2).toFixed(1)}" fill="${ringFill}" stroke="${ringStroke}" stroke-width="1.4" />
+          </g>
+          <path d="${fullPathL}" fill="none" stroke="${bodyStroke}" stroke-width="1.5" />
+          <path d="${fullPathR}" fill="none" stroke="${bodyStroke}" stroke-width="1.5" />
         `;
-        rightWeightAnchor = { x: cx + halfW - 1, y: cy - halfH + 16 };
+        rightWeightAnchor = { x: cx + halfW - 2, y: cy - halfH + anchorDropY };
         imbalancePos = { x: cx + halfW - ringW * 0.5, y: cy + halfH * 0.54 };
         weightTitle = (state.ringMetal === 'ss' && (isPlastic || state.bodyMetal === 'al7075'))
           ? (isPlastic ? scText.wOutPTitle : scText.wOutMTitle)
@@ -1926,17 +2140,23 @@
       } else if (type.ringType === 'inner') {
         const shellW = isPlastic ? 7.5 : 5.5;
         const ringW = Math.max(6.5, Math.min(18, (isPlastic ? 6.6 : 5.0) * ringVolScale * Math.pow(sc, 0.52) * 1.55));
-        const ringInsetY = (isPlastic ? 2.1 : 1.5) * px;
+        const ringInsetY = Math.max((isPlastic ? 2.1 : 1.5) * px, rimCornerR * px * 0.55);
         const ringH = (halfH - ringInsetY) * 2;
         const ringRightX = cx + halfW - shellW - ringW + 1;
         const ringLeftX = cx - halfW + shellW - 1;
         yoyoShapes += `
-          <path d="${buildButterflyPath(-1, halfW - 1)}" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="1.4" />
-          <path d="${buildButterflyPath(1, halfW - 1)}" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="1.4" />
-          <rect x="${ringLeftX.toFixed(1)}" y="${(cy - halfH + ringInsetY).toFixed(1)}" width="${ringW.toFixed(1)}" height="${ringH.toFixed(1)}" rx="4" fill="${ringFill}" stroke="${ringStroke}" stroke-width="1.5" />
-          <rect x="${ringRightX.toFixed(1)}" y="${(cy - halfH + ringInsetY).toFixed(1)}" width="${ringW.toFixed(1)}" height="${ringH.toFixed(1)}" rx="4" fill="${ringFill}" stroke="${ringStroke}" stroke-width="1.5" />
-          <rect x="${(cx - halfW).toFixed(1)}" y="${(cy - halfH).toFixed(1)}" width="${shellW.toFixed(1)}" height="${(halfH * 2).toFixed(1)}" rx="4" fill="${isPlastic ? pomRimFill : monoRimFill}" stroke="${bodyStroke}" stroke-width="1.4" fill-opacity="0.72" />
-          <rect x="${(cx + halfW - shellW).toFixed(1)}" y="${(cy - halfH).toFixed(1)}" width="${shellW.toFixed(1)}" height="${(halfH * 2).toFixed(1)}" rx="4" fill="${isPlastic ? pomRimFill : monoRimFill}" stroke="${bodyStroke}" stroke-width="1.4" fill-opacity="0.72" />
+          <g clip-path="url(#schClipL)">
+            <path d="${fullPathL}" fill="${bodyFill}" />
+            <rect x="${ringLeftX.toFixed(1)}" y="${(cy - halfH + ringInsetY).toFixed(1)}" width="${ringW.toFixed(1)}" height="${ringH.toFixed(1)}" rx="3.5" fill="${ringFill}" stroke="${ringStroke}" stroke-width="1.4" />
+            <rect x="${(cx - halfW).toFixed(1)}" y="${(cy - halfH).toFixed(1)}" width="${shellW.toFixed(1)}" height="${(halfH * 2).toFixed(1)}" fill="${isPlastic ? pomRimFill : monoRimFill}" fill-opacity="0.72" />
+          </g>
+          <g clip-path="url(#schClipR)">
+            <path d="${fullPathR}" fill="${bodyFill}" />
+            <rect x="${ringRightX.toFixed(1)}" y="${(cy - halfH + ringInsetY).toFixed(1)}" width="${ringW.toFixed(1)}" height="${ringH.toFixed(1)}" rx="3.5" fill="${ringFill}" stroke="${ringStroke}" stroke-width="1.4" />
+            <rect x="${(cx + halfW - shellW).toFixed(1)}" y="${(cy - halfH).toFixed(1)}" width="${shellW.toFixed(1)}" height="${(halfH * 2).toFixed(1)}" fill="${isPlastic ? pomRimFill : monoRimFill}" fill-opacity="0.72" />
+          </g>
+          <path d="${fullPathL}" fill="none" stroke="${bodyStroke}" stroke-width="1.5" />
+          <path d="${fullPathR}" fill="none" stroke="${bodyStroke}" stroke-width="1.5" />
         `;
         rightWeightAnchor = { x: ringRightX + ringW * 0.7, y: cy - halfH + ringInsetY + 12 };
         imbalancePos = { x: ringRightX + ringW * 0.5, y: cy + halfH * 0.48 };
@@ -1950,12 +2170,18 @@
         const rFill = isPlastic ? pomRimFill : monoRimFill;
         const rStroke = isPlastic ? pomRimStroke : monoRimStroke;
         yoyoShapes += `
-          <path d="${buildButterflyPath(-1, halfW - 1)}" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="1.4" />
-          <path d="${buildButterflyPath(1, halfW - 1)}" fill="${bodyFill}" stroke="${bodyStroke}" stroke-width="1.4" />
-          <rect x="${(cx - halfW).toFixed(1)}" y="${(cy - halfH).toFixed(1)}" width="${rimW}" height="${(halfH * 2).toFixed(1)}" rx="5" fill="${rFill}" stroke="${rStroke}" stroke-width="1.5" fill-opacity="0.78" />
-          <rect x="${(cx + halfW - rimW).toFixed(1)}" y="${(cy - halfH).toFixed(1)}" width="${rimW}" height="${(halfH * 2).toFixed(1)}" rx="5" fill="${rFill}" stroke="${rStroke}" stroke-width="1.5" fill-opacity="0.78" />
+          <g clip-path="url(#schClipL)">
+            <path d="${fullPathL}" fill="${bodyFill}" />
+            <rect x="${(cx - halfW).toFixed(1)}" y="${(cy - halfH).toFixed(1)}" width="${rimW}" height="${(halfH * 2).toFixed(1)}" fill="${rFill}" fill-opacity="0.78" />
+          </g>
+          <g clip-path="url(#schClipR)">
+            <path d="${fullPathR}" fill="${bodyFill}" />
+            <rect x="${(cx + halfW - rimW).toFixed(1)}" y="${(cy - halfH).toFixed(1)}" width="${rimW}" height="${(halfH * 2).toFixed(1)}" fill="${rFill}" fill-opacity="0.78" />
+          </g>
+          <path d="${fullPathL}" fill="none" stroke="${rStroke}" stroke-width="1.6" />
+          <path d="${fullPathR}" fill="none" stroke="${rStroke}" stroke-width="1.6" />
         `;
-        rightWeightAnchor = { x: cx + halfW - 1, y: cy - halfH + 16 };
+        rightWeightAnchor = { x: cx + halfW - 2, y: cy - halfH + anchorDropY };
         imbalancePos = { x: cx + halfW - rimW * 0.5, y: cy + halfH * 0.52 };
         weightTitle = isPlastic
           ? scText.wPomTitle
@@ -1977,15 +2203,15 @@
       const windSign = windageDeltaPct >= 0 ? '+' : '';
       const modeShort = state.realMode ? scText.modeReal : scText.modeIdeal;
 
-      // Auto-size Top-Left Model Badge Card so text NEVER overflows
-      const badgeTitle = mText.name;
+      // Auto-size Top-Left Model Badge Card so text NEVER overflows or orphans a lone character
+      const badgeTitle = `${mText.name} · ${t.profiles[state.profile].short}`;
       const badgeSub = `${getModelSub(type.id)} · ${modeShort}`;
-      const badgeSubLines = wrapTextForSvg(badgeSub, 285, 12, 400);
+      const badgeSubLines = wrapTextForSvg(badgeSub, 340, 12, 400);
       const capLine = geom.massCapped ? t.massCapBadge(geom.mass.toFixed(1), state.M_target.toFixed(0)) : '';
       const badgeW = Math.max(
-        220,
+        228,
         Math.min(
-          336,
+          376,
           Math.max(
             measureSvgText(badgeTitle, 14.5, 700) + 46,
             Math.max(...badgeSubLines.map(l => measureSvgText(l, 12, 400))) + 32,
@@ -2036,6 +2262,8 @@
 
       svg.innerHTML = `
         <defs>
+          <clipPath id="schClipL"><path d="${fullPathL}" /></clipPath>
+          <clipPath id="schClipR"><path d="${fullPathR}" /></clipPath>
           <marker id="schArrow" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
             <path d="M 1.5 2 L 8.5 5 L 1.5 8" fill="none" stroke="${guideStroke}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
           </marker>
@@ -2203,9 +2431,17 @@
         ctx.restore();
 
         ctx.font = `600 11.5px ${ff}`;
+        const rgLbl = `Rg ${geom.Rg.toFixed(1)} mm`;
+        const rgW = ctx.measureText(rgLbl).width;
+        const rgX = side < 0 ? Math.max(8 + rgW * 0.5, x1 - 8 - rgW * 0.5) : Math.min(w - 8 - rgW * 0.5, x1 + 8 + rgW * 0.5);
+        const rgFitsOutside = side < 0 ? (x1 - 12 - rgW >= 6) : (x1 + 12 + rgW <= w - 6);
+        const rgDrawX = rgFitsOutside ? rgX : (side < 0 ? Math.max(8 + rgW * 0.5, x1 - 4 + rgW * 0.5) : Math.min(w - 8 - rgW * 0.5, x1 + 4 - rgW * 0.5));
+        const rgDrawY = rgFitsOutside ? yRgUp + 4 : yRgUp - 10;
+        ctx.fillStyle = C.isLight ? 'rgba(255,255,255,0.88)' : 'rgba(11,17,32,0.86)';
+        ctx.fillRect(rgDrawX - rgW * 0.5 - 3, rgDrawY - 10.5, rgW + 6, 14);
         ctx.fillStyle = C.series[type.id];
-        ctx.textAlign = side < 0 ? 'left' : 'right';
-        ctx.fillText(`Rg ${geom.Rg.toFixed(1)} mm`, side < 0 ? Math.max(8, x1 - 4) : Math.min(w - 8, x1 + 4), yRgUp - 5);
+        ctx.textAlign = 'center';
+        ctx.fillText(rgLbl, rgDrawX, rgDrawY);
 
         ctx.fillStyle = C.fg;
         ctx.textAlign = 'center';
@@ -2239,7 +2475,7 @@
       ctx.font = `500 11.5px ${ff}`;
       ctx.textAlign = 'center';
       ctx.fillStyle = C.muted;
-      ctx.fillText(t.centerPlane, cx, h - 8);
+      ctx.fillText(`${t.centerPlane} · ${t.profiles[state.profile].short}`, cx, h - 8);
 
       const legendEl = document.getElementById('sectionLegend');
       if (state.layer === 'material') {
@@ -2627,10 +2863,14 @@
     // =========================================================================
     // 7. LANGUAGE & THEME APPLICATION
     // =========================================================================
-    const shapeTag = v => {
-      const tags = T().shapeTags;
-      return v < 0.95 ? tags[0] : (v < 1.38 ? tags[1] : tags[2]);
-    };
+    const shapeTag = () => T().profiles[state.profile].short;
+
+    function syncProfileButtons() {
+      document.querySelectorAll('.profile-btn').forEach(btn => {
+        const act = btn.dataset.profile === state.profile;
+        btn.dataset.active = String(act);
+      });
+    }
 
     function updateThemeBtnLabel() {
       const isLight = document.documentElement.classList.contains('light');
@@ -2667,6 +2907,15 @@
       setText('toggleAdvBtn', advHidden ? t.advExpand : t.advCollapse);
       setText('toggleControlsBtn', t.toggleControls);
       setText('presetsLabel', t.presetsLabel);
+      setText('profileLabel', t.profileLabel);
+      document.querySelectorAll('.profile-btn').forEach(btn => {
+        const pInfo = t.profiles[btn.dataset.profile];
+        if (!pInfo) return;
+        const lbl = btn.querySelector('.profile-label');
+        if (lbl) lbl.textContent = pInfo.name;
+        btn.title = pInfo.tip;
+      });
+      syncProfileButtons();
       setText('presetStd', t.presetStd);
       setText('presetWide', t.presetWide);
       setText('presetMini', t.presetMini);
@@ -2801,6 +3050,7 @@
         document.getElementById('valGap').textContent = `${state.gap.toFixed(1)} mm`;
         document.getElementById('sliderShape').value = String(state.shapeExp);
         document.getElementById('valShape').textContent = `${state.shapeExp.toFixed(2)} (${shapeTag(state.shapeExp)})`;
+        syncProfileButtons();
         document.getElementById('sliderAir').value = String(state.airDensity);
         document.getElementById('valAir').textContent = `${state.airDensity.toFixed(2)} kg/m³`;
         document.getElementById('sliderTorque').value = String(state.disturbTorque);
@@ -2822,9 +3072,25 @@
         btn.addEventListener('click', () => {
           const p = PRESETS[btn.dataset.preset];
           if (!p) return;
+          const keepCustomProfile = state.profile !== 'w_classic';
           Object.assign(state, p);
+          if (keepCustomProfile) {
+            state.shapeExp = PROFILE_DEFS[state.profile].defaultExp;
+          }
           syncControlsFromState();
           refreshModelSelectOptions();
+          updateAndDraw();
+        });
+      });
+
+      // 5-Profile Cross-Section Selector
+      document.querySelectorAll('.profile-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const profId = btn.dataset.profile;
+          if (!PROFILE_DEFS[profId]) return;
+          state.profile = profId;
+          state.shapeExp = PROFILE_DEFS[profId].defaultExp;
+          syncControlsFromState();
           updateAndDraw();
         });
       });
@@ -2889,7 +3155,7 @@
 
       document.getElementById('resetParams').addEventListener('click', () => {
         state.D = 56.0; state.W = 45.0; state.M_target = 65.0; state.Ek = 14.0; state.Ls = 1.10;
-        state.gap = 4.5; state.shapeExp = 1.18; state.bodyMetal = 'al7075'; state.ringMetal = 'ss';
+        state.gap = 4.5; state.profile = 'w_classic'; state.shapeExp = 1.18; state.bodyMetal = 'al7075'; state.ringMetal = 'ss';
         state.airDensity = 1.20; state.disturbTorque = 0.50; state.vibeScale = 1.00;
         state.bearing = 'steel_clean';
         syncControlsFromState();

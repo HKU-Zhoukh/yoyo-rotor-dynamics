@@ -16,8 +16,9 @@ An interactive browser-based rotor-dynamics simulator built on **axisymmetric 2D
 
 ## Key Features
 
+- **Five Selectable Cross-Section Profiles**: Real-time switching across five authentic yo-yo profile families (**O-Shape** high-wall organic, **V-Shape** sharp straight cone, **W-Shape** classic balanced baseline, **H-Shape** deep recessed waist with chunky rim, and **Wide Wing** ultra-low-wall dual-stepped 50 mm+ funnel), dynamically updating both the 2D axisymmetric FEM geometry/inertia/windage solver and the CAD-contoured SVG/Canvas visualizations.
 - **Controlled Geometry & Mass Normalization**: Real-time sliders for outer diameter ($D$), width ($W$), target mass ($M$), initial rotational kinetic energy ($E_k$), string length ($L_s$), and bearing friction class, with one-click presets (**Standard / Wide / Small Dia / Large Dia**).
-- **Context-Aware Advanced Engineering Controls**: Collapsible panel for gap width, catch-zone profile slope ($V \to W/H$), metal body alloy (`6061` / `7075` / `7068` / `Mg`), weight ring alloy (`304 SS` / `Brass` / `Ti` / `Tungsten`), air density ($\rho_{\text{air}}$), external tilt torque ($M_{\text{ext}}$), and real-world micro-disturbance severity—automatically locking inapplicable controls for the selected architecture and operating mode.
+- **Context-Aware Advanced Engineering Controls**: Collapsible panel for gap width, profile slope fine-tuning, metal body alloy (`6061` / `7075` / `7068` / `Mg`), weight ring alloy (`304 SS` / `Brass` / `Ti` / `Tungsten`), air density ($\rho_{\text{air}}$), external tilt torque ($M_{\text{ext}}$), and real-world micro-disturbance severity—automatically locking inapplicable controls for the selected architecture and operating mode.
 - **Multi-View Rotor-Dynamics Visualization**:
   - Soft-support supercritical rotor dynamics schematic (SVG)
   - Axisymmetric mirror cross-section comparison with polar inertia ($r^3\rho$) and axial penalty ($rz^2\rho$) heatmaps
